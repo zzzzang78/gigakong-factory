@@ -19,7 +19,7 @@ student = HEAD('기가콩 공방에서 공장까지', src('style.css')) + '''<bo
 </div>
 <div id="modal" class="hide"></div><div id="toast"></div>
 <a id="tlink" href="teacher.html">선생님</a>
-<script>''' + '\n'.join(src(n) for n in ['data.js','story.js','audio.js','pixel.js','db.js','minigames.js','game.js','lab.js']) + '''</script></body></html>'''
+<script>''' + '\n'.join(src(n) for n in ['data.js','story.js','audio.js','pixel.js','db.js','minigames.js','craft.js','game.js','lab.js']) + '''</script></body></html>'''
 
 teacher = HEAD('선생님 · 기가콩 공방에서 공장까지', src('style.css') + src('teacher.css')) + '''<body>
 <div id="tapp"></div><div id="modal" class="hide"></div><div id="toast"></div>

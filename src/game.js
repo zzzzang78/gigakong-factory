@@ -133,8 +133,8 @@ function soundBtn(){ const on=AU.toggle(); $('#snd').textContent=on?'🔊':'🔇
 /* ---------- 진행 ---------- */
 function openDay(){if(ME.preview) return 7; if(!ROOM) return 7; const o=ROOM.open||{}; return o[ME.cls]??ROOM.defOpen??2;}
 function seq(day){
-  if(day===7) return ['morning','smart','mat','proc','join','qc','custom','crisis','result','festival','final'];
-  const s=['morning']; if(EVENT_AT[day]==='morning') s.push('evMain'); s.push('mat','proc'); if(day===3||day===5) s.push('crisis'); s.push('join'); if(day===4) s.push('div');
+  if(day===7) return ['morning','smart','mat','proc','join','finish','qc','custom','crisis','result','festival','final'];
+  const s=['morning']; if(EVENT_AT[day]==='morning') s.push('evMain'); s.push('mat','proc'); if(day===3||day===5) s.push('crisis'); s.push('join'); if(day===4) s.push('div'); s.push('finish');
   s.push('qc','result'); if(EVENT_AT[day]==='evening') s.push('evMain'); if(day===4||day===6) s.push('arc'); s.push('evSmall','night'); return s;
 }
 function advance(){const q=seq(S.day);S.step=q[q.indexOf(S.step)+1];save();}
@@ -271,7 +271,7 @@ STEP.proc=()=>new Promise(res=>{
     if(fit===0){ await say('owl',`앗, ${p.n}은(는) ${m.n}에 맞지 않는 방법이에요. 해 볼 수는 있지만 시간이 오래 걸리고 모양이 엉망이 될 거예요.`); }
     else if(fit===1){ await say('owl',`${p.n}(으)로도 할 수는 있지만, ${m.n}에 가장 알맞은 방법은 아니에요.`); }
     SC.dust=true;
-    const t=p.mech===1?await lathe(p,fit):p.mech===2?await moldTemp(p,fit):p.mech===3?await sensorGraph(p,fit):await timing(p,fit); S.make.timing=t; SC.dust=false;
+    const t=await craftProc(p,m,fit); S.make.timing=t; SC.dust=false;
     await safetyCheck(p);
     advance(); res();
   });
@@ -326,10 +326,22 @@ STEP.join=()=>new Promise(res=>{
     const why=JOIN_WHY[j.id+':'+m.id]||JOIN_WHY[j.id+':'+m.cat]||(j.id==='weld'&&m.kind==='set'?JOIN_WHY['weld:melamine']:null);
     if(fit===0) await say('owl',why||`${j.n}은(는) ${m.n}에 잘 맞지 않아요. 금방 떨어질 수 있어요.`);
     else if(fit===2) await say('kong_thumb',`${j.n}! ${m.n}에 딱이야.`);
-    else await narr(`${j.n}(으)로 붙였어요. 그럭저럭 단단해요.`);
+    else await narr(`${j.n}(으)로 붙여 볼게요. 그럭저럭 맞는 방법이에요.`);
+    S.make.jq=await craftJoin(j,m,fit);
     advance(); res();
   });
 });
+
+/* ===== 마무리 ===== */
+STEP.finish=async()=>{
+  const m=MAT[S.make.mat], k=finishKind(m);
+  idleDlg({sand:'마지막으로 거친 곳을 사포로 다듬자!',paint:'녹이 슬지 않게 칠을 해 두자!',polish:'반짝반짝 광을 내자!',glaze:'유약을 발라 물이 스며들지 않게 하자!',burr:'삐져나온 거스러미를 잘라 내자!'}[k]);
+  const sc=await craftFinish(m); S.make.fin=sc;
+  if(k==='paint') await say('owl',S.make.painted?'칠(도장)을 하면 금속이 물과 공기를 만나지 않아 녹이 잘 슬지 않아요.':'칠이 덜 된 곳은 녹이 슬 수 있어요.');
+  else if(k==='sand') await say('owl','사포질로 날카로운 모서리와 가시를 없애면 더 안전하고 보기 좋아져요.');
+  else if(k==='burr') await say('owl','성형할 때 틀 틈으로 삐져나온 얇은 조각을 거스러미(버)라고 해요. 다듬어야 안전해요.');
+  advance();
+};
 
 /* ===== 4일차 분업 ===== */
 STEP.div=()=>new Promise(res=>{
@@ -354,7 +366,7 @@ STEP.div=()=>new Promise(res=>{
 STEP.qc=()=>new Promise(res=>{
   const m=MAT[S.make.mat], o=order();
   const matFit=o.need.reduce((a,k)=>a+needScore(k,m),0)/o.need.length/5;
-  const pre=0.5*matFit+0.3*((S.make.pfit/2)*0.6+S.make.timing*0.4)+0.2*(S.make.jfit/2);
+  const pre=0.5*matFit+0.3*((S.make.pfit/2)*0.6+S.make.timing*0.4)+0.2*((S.make.jfit/2)*0.6+(S.make.jq??0.6)*0.4);
   const N=[8,12,16,16][S.mech], nDef=clamp(Math.round((1-pre)*N*0.55)+1,1,Math.floor(N/2));
   const defs=new Set(); while(defs.size<nDef) defs.add(Math.floor(Math.random()*N));
   const kinds=['crack','chip','color','bent'], dk={}; defs.forEach(i=>dk[i]=pick(kinds));
@@ -448,8 +460,8 @@ STEP.result=async()=>{
   const qty=k.qtyOverride||o.qty;
   const needs=o.need.map(n=>({n,v:needScore(n,m)}));
   const matFit=needs.reduce((a,b)=>a+b.v,0)/needs.length/5;
-  const procQ=(k.pfit/2)*0.6+k.timing*0.4, joinN=k.jfit/2;
-  let qRaw=0.45*matFit+0.3*procQ+0.25*joinN; if(S.flags.cheapPlastic&&m.cat==='plastic') qRaw-=0.08; qRaw=clamp(qRaw,0,1);
+  const procQ=(k.pfit/2)*0.6+k.timing*0.4, joinN=(k.jfit/2)*0.6+(k.jq??0.6)*0.4;
+  let qRaw=0.45*matFit+0.3*procQ+0.25*joinN+((k.fin??0.5)-0.5)*0.08; if(S.flags.cheapPlastic&&m.cat==='plastic') qRaw-=0.08; qRaw=clamp(qRaw,0,1);
   const cap=capacity(), made=Math.min(qty,cap), shipped=Math.max(0,made-Math.round(made*k.qc.falseRm/k.qc.n));
   const ratio=made/qty, prem=S.mech===0?1.3:1;
   const revenue=Math.round(shipped*o.price*(0.6+0.6*qRaw)*prem);
@@ -458,7 +470,8 @@ STEP.result=async()=>{
   const before={...S.st};
   apply(eff,revenue);
   if(ratio>=0.8) S.flags.delivered=(S.flags.delivered||0)+1;
-  const tr=materialTrouble(o,m);
+  const tr=materialTrouble(o,m).filter(x=>!(x.rust&&k.painted));
+  if(k.painted&&materialTrouble(o,m).some(x=>x.rust)) await say('owl','칠을 해 둔 덕분에 녹 문제를 막았어요!');
   tr.slice(0,2).forEach(x=>S.pending.push({day:S.day+1,who:o.who,t:x.t,why:x.why,eff:{t:-4,q:-2}}));
   if(k.qc.missed>0) S.pending.push({day:S.day+1,who:o.who,t:`${o.n} 중에 불량품 ${k.qc.missed}개가 섞여 있었대요.`,why:'검사에서 놓친 불량은 손님에게 가서 믿음을 떨어뜨려요. 검사 기준과 꼼꼼함이 중요해요.',eff:{t:-Math.min(4,k.qc.missed)}});
   if(S.day===7&&tr.length){ apply({t:-3*Math.min(2,tr.length)}); }
@@ -722,11 +735,10 @@ function showLogin(msg){
    <div class="err" id="lerr">${esc(msg||'')}</div>
    <button class="btn" style="width:100%" id="lgo">공방으로 출근하기</button>
    ${recent().length?`<div class="muted" style="margin-top:10px">이 노트북에서 했던 친구</div><div class="recent">${recent().map((r,i)=>`<button data-r="${i}">${esc(r.code)} · ${r.cls}반 ${esc(r.num)}</button>`).join('')}</div>`:''}
-   <div style="text-align:center;margin-top:10px"><button class="btn ghost" id="lprev" style="font-size:13px;padding:5px 10px">👩‍🏫 선생님 미리보기</button></div></div>
+   </div>
    <div class="box howto">${howtoHTML()}</div>`;
   $('#login').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=recent()[+b.dataset.r];$('#lc').value=r.code;$('#lcl').value=r.cls;$('#ln').value=r.num;$('#lp').focus();});
   $('#lgo').onclick=doLogin; $('#lp').onkeydown=e=>{if(e.key==='Enter')doLogin();};
-  $('#lprev').onclick=teacherPreview;
 }
 async function doLogin(){
   const code=$('#lc').value.trim().toUpperCase(), cls=+$('#lcl').value, num=$('#ln').value.trim(), pin=$('#lp').value.trim(), err=t=>$('#lerr').textContent=t;
@@ -785,6 +797,6 @@ setInterval(async()=>{try{const v=(await (await fetch('version.txt?'+Date.now())
   showLogin();
   if(/[?&]preview=1/.test(location.search)){
     if(DB.isTeacher()) startPreview();
-    else { teacherPreview(); }
+    else $('#lerr').innerHTML='👩‍🏫 선생님 미리보기는 <a href="teacher.html">선생님 화면</a>에 로그인한 뒤 「학생 화면 미리보기」 버튼으로 열어 주세요.';
   }
 })();

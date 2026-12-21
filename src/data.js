@@ -198,7 +198,7 @@ function materialTrouble(order,m){
   const n = order.need, out=[];
   if((n.includes('wat')||n.includes('outdoor')) && m.wat<=2){
     if(m.cat==='wood') out.push({t:`${order.n}이(가) 물을 먹고 퉁퉁 불어 결을 따라 갈라졌어요!`,why:`${m.n}은(는) 물을 빨아들이는 목재라 물에 약해요. 물에 닿는 물건은 플라스틱(PP·ABS)이나 스테인리스강처럼 물에 강한 재료가 알맞아요.`});
-    else out.push({t:`${order.n}에 빨간 녹이 슬었어요!`,why:`${m.n}은(는) 철이 많아 물과 공기를 만나면 녹이 슬어요. 크롬을 넣은 스테인리스강이나 녹에 강한 알루미늄, 또는 칠(도장)이 필요해요.`});
+    else out.push({rust:true,t:`${order.n}에 빨간 녹이 슬었어요!`,why:`${m.n}은(는) 철이 많아 물과 공기를 만나면 녹이 슬어요. 크롬을 넣은 스테인리스강이나 녹에 강한 알루미늄, 또는 칠(도장)이 필요해요.`});
   }
   if(m.brittle && (n.includes('safe')||n.includes('str'))) out.push({t:`아이가 ${order.n}을(를) 떨어뜨렸는데 쨍그랑 깨졌어요!`,why:`${m.n}은(는) 단단하지만 충격에 깨지는 성질(취성)이 있어요. 떨어뜨릴 수 있는 물건에는 맞지 않아요.`});
   if(m.soft && n.includes('str')) out.push({t:`${order.n}이(가) 하루 만에 휘어 버렸어요!`,why:`순철은 무르고 잘 늘어나요. 튼튼해야 하는 부품은 철에 탄소를 넣은 강철이 알맞아요.`});

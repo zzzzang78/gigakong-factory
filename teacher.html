@@ -179,6 +179,9 @@ img.px,canvas{image-rendering:pixelated}
 #modal .tt{border-collapse:collapse;background:#fff8e8;font-size:13px}
 #modal .tt th,#modal .tt td{border:2px solid #c9a87a;padding:4px 6px;text-align:center}
 #modal .tt th{background:#efdcb8}
+
+#bench{width:100%;aspect-ratio:16/9;border:4px solid var(--line);border-radius:4px;cursor:crosshair;touch-action:none;background:#e9d3ad;display:block}
+.bhelp{margin:4px 0 8px;line-height:1.5}
 html,body{overflow:auto;background:#f3e6cc}
 .th{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1d1612;color:#f6ead2;border-bottom:3px solid var(--line);flex-wrap:wrap}
 .th select{font-family:inherit;padding:4px}
@@ -406,7 +409,7 @@ function materialTrouble(order,m){
   const n = order.need, out=[];
   if((n.includes('wat')||n.includes('outdoor')) && m.wat<=2){
     if(m.cat==='wood') out.push({t:`${order.n}이(가) 물을 먹고 퉁퉁 불어 결을 따라 갈라졌어요!`,why:`${m.n}은(는) 물을 빨아들이는 목재라 물에 약해요. 물에 닿는 물건은 플라스틱(PP·ABS)이나 스테인리스강처럼 물에 강한 재료가 알맞아요.`});
-    else out.push({t:`${order.n}에 빨간 녹이 슬었어요!`,why:`${m.n}은(는) 철이 많아 물과 공기를 만나면 녹이 슬어요. 크롬을 넣은 스테인리스강이나 녹에 강한 알루미늄, 또는 칠(도장)이 필요해요.`});
+    else out.push({rust:true,t:`${order.n}에 빨간 녹이 슬었어요!`,why:`${m.n}은(는) 철이 많아 물과 공기를 만나면 녹이 슬어요. 크롬을 넣은 스테인리스강이나 녹에 강한 알루미늄, 또는 칠(도장)이 필요해요.`});
   }
   if(m.brittle && (n.includes('safe')||n.includes('str'))) out.push({t:`아이가 ${order.n}을(를) 떨어뜨렸는데 쨍그랑 깨졌어요!`,why:`${m.n}은(는) 단단하지만 충격에 깨지는 성질(취성)이 있어요. 떨어뜨릴 수 있는 물건에는 맞지 않아요.`});
   if(m.soft && n.includes('str')) out.push({t:`${order.n}이(가) 하루 만에 휘어 버렸어요!`,why:`순철은 무르고 잘 늘어나요. 튼튼해야 하는 부품은 철에 탄소를 넣은 강철이 알맞아요.`});
@@ -725,7 +728,7 @@ function frame(){
   $('#tapp').innerHTML=`<header class="th"><b>👩‍🏫 ${GAME_NAME}</b>
    <select id="rsel">${T.rooms.map(r=>`<option value="${r.code}" ${T.room&&r.code===T.room.code?'selected':''}>${esc(r.name)} (${r.code})</option>`).join('')||'<option>방 없음</option>'}</select>
    <nav>${[['rooms','🏫 방 관리'],['open','📅 날짜 열기'],['prog','📊 진행 현황'],['stats','📈 엔딩 통계'],['set','⚙️ 설정'],['pw','🔑 비밀번호']].map(([k,n])=>`<button data-t="${k}" class="${T.tab===k?'on':''}">${n}</button>`).join('')}</nav>
-   <button class="btn sm" id="stu" title="모든 날짜가 열린 선생님 미리보기로 학생 화면을 새 탭에 열어요">🎮 학생 화면 열기</button>
+   <button class="btn sm" id="stu" title="모든 날짜가 열린 선생님 미리보기로 학생 화면을 새 탭에 열어요. 기록은 반 통계에 들어가지 않아요">👀 학생 화면 미리보기</button>
    <button class="btn ghost sm" id="stucopy" title="학생들에게 알려 줄 주소를 복사해요">🔗 학생 주소 복사</button>
    <span class="muted">${DB.online?'🟢 서버':'🧪 연습'}</span><button class="btn ghost" id="out" style="padding:4px 8px;font-size:13px">로그아웃</button></header><main id="tm"></main>`;
   $('#rsel').onchange=e=>{T.room=T.rooms.find(r=>r.code===e.target.value);localStorage.setItem('gkf_troom',T.room.code);watch();render();};
@@ -789,7 +792,7 @@ function renderProg(m){
   bindCls(m,renderProg); $('#rf').onclick=async()=>{await loadData();renderProg(m);};
   m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detail(T.students.find(x=>x.id===b.dataset.d)));
 }
-const STEPN={crisis:'위기 사건',arc:'이야기',morning:'아침 주문',mat:'재료',proc:'가공',join:'조립',div:'분업',qc:'품질 검사',result:'납품',evMain:'사건',evSmall:'작은 사건',night:'밤 정리',smart:'스마트 설비',custom:'맞춤 생산',festival:'축제',final:'마지막 선택',ending:'엔딩'};
+const STEPN={finish:'마무리',crisis:'위기 사건',arc:'이야기',morning:'아침 주문',mat:'재료',proc:'가공',join:'조립',div:'분업',qc:'품질 검사',result:'납품',evMain:'사건',evSmall:'작은 사건',night:'밤 정리',smart:'스마트 설비',custom:'맞춤 생산',festival:'축제',final:'마지막 선택',ending:'엔딩'};
 function stepName(s){return STEPN[s]||'-';}
 function detail(s){
   const S=stOf(s)||{};
