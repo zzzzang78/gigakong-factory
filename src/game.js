@@ -16,7 +16,7 @@ function startNewRun(){Object.assign(S,freshRun((S.run||1)+1));save(true);}
 /* ---------- 저장 ---------- */
 let saveT=null;
 function lsKey(){return 'gkf_state_'+(ME.preview?'preview':ME.code+'_'+ME.id);}
-function setSaveUI(s){const e=$('#save');if(e)e.textContent={wait:'곧 저장돼요',ok:'✔ 저장됨',err:'⚠ 저장 실패'}[s]||'';}
+function setSaveUI(s){const e=$('#save');if(e)e.textContent={wait:'곧 저장돼요',ok:'✔️ 저장됨',err:'⚠️ 저장 실패'}[s]||'';}
 function save(now){setSaveUI('wait');clearTimeout(saveT);saveT=setTimeout(doSave,now?20:1200);}
 async function doSave(){
   localStorage.setItem(lsKey(),JSON.stringify(S));
@@ -365,7 +365,7 @@ STEP.qc=()=>new Promise(res=>{
   else {
   SC.face='kong_think';
   idleDlg(sensor?'센서가 불량으로 보이는 걸 찾아 줬어. 확인만 하면 돼!':'불량품을 찾아서 눌러 빼내자! 금 간 것, 깨진 것, 색이 이상한 것, 휜 것!');
-  side(`<h2>④ 품질 검사 ${sensor?'<span class="badge">🤖 센서 검사</span>':''}</h2><p>불량품을 눌러 ✖ 표시하고 <b>검사 끝</b>을 눌러요. 멀쩡한 걸 빼면 손해예요!</p>
+  side(`<h2>④ 품질 검사 ${sensor?'<span class="badge">🤖 센서 검사</span>':''}</h2><p>불량품을 눌러 ✖️ 표시하고 <b>검사 끝</b>을 눌러요. 멀쩡한 걸 빼면 손해예요!</p>
     <div class="timer"><i id="tbar" style="width:100%"></i></div><div class="qc" id="qcg"></div>
     <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="tleft"></span><button class="btn" id="done">검사 끝</button></div>`);
   const g=$('#qcg');
@@ -633,7 +633,7 @@ async function showEnding(){
 function playReplay(){
   const L=S.log; if(!L.length) return;
   modal(`<h2>🎞️ 공방의 7일</h2><div class="replay"><canvas id="rpc" style="width:100%;border:4px solid var(--line)"></canvas><div class="cap" id="rpcap"></div></div>
-   <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="rpn"></span><span><button class="btn ghost" id="rpprev">◀</button> <button class="btn ghost" id="rpplay">⏸</button> <button class="btn ghost" id="rpnext">▶</button></span></div>`);
+   <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="rpn"></span><span><button class="btn ghost" id="rpprev">◀️</button> <button class="btn ghost" id="rpplay">⏸️</button> <button class="btn ghost" id="rpnext">▶️</button></span></div>`);
   const cv=$('#rpc'); cv.width=PX.W; cv.height=PX.H; const c=cv.getContext('2d'); let i=0,tick=0,playing=true,timer=0;
   const show=()=>{const x=L[i];$('#rpcap').innerHTML=`<b>DAY ${x.d} · ${esc(x.title)}</b><br>${esc(x.text)}`;$('#rpn').textContent=`${i+1} / ${L.length}`;};
   show();
@@ -649,7 +649,7 @@ function playReplay(){
   loop();
   $('#rpprev').onclick=()=>{i=(i-1+L.length)%L.length;timer=0;show();};
   $('#rpnext').onclick=()=>{i=(i+1)%L.length;timer=0;show();};
-  $('#rpplay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸':'▶️';};
+  $('#rpplay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸️':'▶️';};
 }
 
 /* ===== 모달: 도감·실험실·꾸미기·통계 ===== */
@@ -677,7 +677,7 @@ function openLab(){
 }
 function openEndDex(){
   modal(`<h2>🏆 엔딩 도감 <span class="muted">${S.endings.length} / ${ENDINGS.length}</span></h2><div class="endgrid">${ENDINGS.map(e=>{const on=S.endings.includes(e.id);
-    return `<div class="card ${on?'':'lock'}"><div class="ic">${on?e.i:'❔'}</div><b>${on?esc(e.n):(e.hidden?'숨은 엔딩':'???')}</b>${on?`<div class="muted">${esc(e.lesson)}</div>`:`<div class="hint">💡 ${esc(END_HINT[e.id]||'')}</div>`}</div>`}).join('')}</div>`);
+    return `<div class="card ${on?'':'lock'}"><div class="ic">${on?e.i:'❔️'}</div><b>${on?esc(e.n):(e.hidden?'숨은 엔딩':'???')}</b>${on?`<div class="muted">${esc(e.lesson)}</div>`:`<div class="hint">💡 ${esc(END_HINT[e.id]||'')}</div>`}</div>`}).join('')}</div>`);
 }
 function openShop(){
   const draw=()=>{
@@ -699,7 +699,7 @@ async function openClassStats(){
   const keyHtml=Object.entries(KEYS).map(([k,K])=>{const tot=runs.filter(r=>r.k&&r.k[k]).length||0;
     return `<h3>${K.n} <span class="muted">(${tot}번의 선택)</span></h3>`+Object.entries(K.o).map(([o,lab])=>{const c=runs.filter(r=>r.k&&r.k[k]===o).length;const p=tot?Math.round(c/tot*100):0;return `<div class="barrow"><span class="lb">${lab}</span><span class="bb"><i style="width:${p}%"></i></span><span class="n">${p}%</span></div>`}).join('')}).join('');
   modal(`<h2>📊 ${ME.cls}반 엔딩 통계 <span class="muted">${mine.length}명 참여 · 엔딩 ${runs.length}번</span></h2>
-   <h3>엔딩을 본 친구 수</h3>${ENDINGS.map(e=>{const c=cnt[e.id];const show=c>0||S.endings.includes(e.id);return `<div class="barrow"><span class="lb">${show?e.i+' '+esc(e.n):'❔ ???'}</span><span class="bb"><i style="width:${c/n*100}%"></i></span><span class="n">${c}명</span></div>`}).join('')}
+   <h3>엔딩을 본 친구 수</h3>${ENDINGS.map(e=>{const c=cnt[e.id];const show=c>0||S.endings.includes(e.id);return `<div class="barrow"><span class="lb">${show?e.i+' '+esc(e.n):'❔️ ???'}</span><span class="bb"><i style="width:${c/n*100}%"></i></span><span class="n">${c}명</span></div>`}).join('')}
    <h2 style="margin-top:14px">🔀 갈림길에서 우리 반의 선택</h2>${keyHtml}
    <div class="card" style="margin-top:10px">🗣️ 생각해 보기: 우리 반은 왜 이 엔딩이 많았을까? 빠르게 많이 만드는 것과 안전·환경·마을 신뢰 중 무엇을 먼저 생각했나요?</div>`);
 }

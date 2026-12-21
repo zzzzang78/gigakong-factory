@@ -13,7 +13,7 @@ student = HEAD('기가콩 공방에서 공장까지', src('style.css')) + '''<bo
 <div id="app" class="hide">
  <header id="top"><span class="title">기가콩 공방에서 공장까지</span><span class="day" id="tday"></span><span class="mech" id="tmech"></span>
   <div class="stats" id="tstats"></div><span class="money" id="tmoney"></span>
-  <div class="menu"><button onclick="openDex()" title="재료 도감">📖</button><button onclick="openLab()" title="재료 실험실">🧪</button><button onclick="openEndDex()" title="엔딩 도감">🏆</button><button onclick="openShop()" title="공방 꾸미기">🎨</button><button onclick="openClassStats()" title="우리 반 통계">📊</button><button onclick="openHelp()" title="도움말">❔</button><button onclick="soundBtn()" title="소리 켜기/끄기" id="snd">🔊</button><button onclick="logout()" title="나가기" id="tme"></button></div>
+  <div class="menu"><button onclick="openDex()" title="재료 도감">📖</button><button onclick="openLab()" title="재료 실험실">🧪</button><button onclick="openEndDex()" title="엔딩 도감">🏆</button><button onclick="openShop()" title="공방 꾸미기">🎨</button><button onclick="openClassStats()" title="우리 반 통계">📊</button><button onclick="openHelp()" title="도움말">❔️</button><button onclick="soundBtn()" title="소리 켜기/끄기" id="snd">🔊</button><button onclick="logout()" title="나가기" id="tme"></button></div>
   <span id="save"></span></header>
  <div id="main"><section id="stage"><canvas id="scene"></canvas><div id="dlg"></div></section><aside id="side"></aside></div>
 </div>

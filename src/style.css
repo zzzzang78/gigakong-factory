@@ -1,13 +1,16 @@
 @import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
+@font-face{font-family:'KEmoji';src:local('Segoe UI Emoji'),local('Apple Color Emoji'),local('Noto Color Emoji');
+  unicode-range:U+00A9,U+00AE,U+203C,U+2049,U+2122,U+2139,U+2194-21AA,U+231A-23FF,U+24C2,U+25AA-25FE,U+2600-27BF,U+2934-2935,U+2B05-2B55,U+3030,U+303D,U+3297,U+3299,U+FE0F,U+1F000-1FAFF;}
+
 *{box-sizing:border-box}
 :root{--bg:#2b211c;--panel:#f6ead2;--panel2:#efdcb8;--ink:#3a241a;--line:#5a3a22;--accent:#e9573f;--good:#3c9a4a;--blue:#2f80c9;--gold:#f2c230}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Galmuri11','Pretendard','Malgun Gothic',sans-serif;font-size:15px;overflow:hidden}
-button{font-family:inherit;font-size:inherit;cursor:pointer}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'KEmoji','Galmuri11','Pretendard','Malgun Gothic',sans-serif;font-size:15px;overflow:hidden}
+button,input,select{font-family:inherit;font-size:inherit;cursor:pointer}
 img.px,canvas{image-rendering:pixelated}
 .hide{display:none!important}
 /* 위 막대 */
 #top{height:46px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#1d1612;color:#f6ead2;border-bottom:3px solid var(--line)}
-#top .title{font-family:'Galmuri9','Galmuri11';font-size:13px;opacity:.85;white-space:nowrap}
+#top .title{font-family:'KEmoji','Galmuri9','Galmuri11';font-size:13px;opacity:.85;white-space:nowrap}
 #top .day{background:var(--gold);color:var(--ink);padding:3px 8px;border-radius:3px;font-weight:bold;white-space:nowrap}
 #top .mech{font-size:12px;opacity:.85;white-space:nowrap}
 .stats{display:flex;gap:6px;flex:1;min-width:0}
@@ -129,7 +132,7 @@ img.px,canvas{image-rendering:pixelated}
 #stage{position:relative}
 #daycard{position:absolute;left:0;right:0;top:0;aspect-ratio:2/1;background:#14100d;display:flex;align-items:center;justify-content:center;text-align:center;color:#f6ead2;z-index:5;animation:dcin .5s;cursor:pointer;border:4px solid var(--line)}
 #daycard.out{animation:dcout .4s forwards}
-#daycard .dc1{font-family:'Galmuri11';font-size:56px;color:var(--gold);letter-spacing:6px}
+#daycard .dc1{font-family:'KEmoji','Galmuri11';font-size:56px;color:var(--gold);letter-spacing:6px}
 #daycard .dc2{font-size:22px;margin-top:6px}
 #daycard .dc3{font-size:15px;opacity:.7;margin-top:10px}
 @keyframes dcin{from{opacity:0}}@keyframes dcout{to{opacity:0}}
