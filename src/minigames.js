@@ -68,17 +68,18 @@ function sensorGraph(p,fit){
   });
 }
 /* 대량 생산 검사: 컨베이어 위로 지나가는 불량 집어내기 */
-function conveyorQC(o,m,N,defs,dk){
+function conveyorQC(o,m,N,defs,dk,guide){
   return new Promise(res=>{
-    side(`<h2>④ 품질 검사 — 컨베이어</h2><p>물건이 벨트 위로 지나가요. <b>불량품이 지나가기 전에 눌러서</b> 빼내요! (멀쩡한 걸 빼면 손해)</p>
+    side(`<h2>④ 품질 검사 — 컨베이어</h2>${guide||''}<p>물건이 벨트 위로 지나가요. <b>견본과 다른 불량품</b>을 지나가기 전에 눌러서 빼내요!</p>
       <div class="belt" id="belt"></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="cleft">지나간 물건 0 / ${N}</span><button class="btn ghost" id="done">검사 끝</button></div>`);
     const belt=$('#belt'), W=belt.clientWidth||500, marked=new Set(), items=[]; let spawned=0, gone=0, fin=false, last=performance.now(), nextSpawn=0, raf;
     const speed=W/4.2;
     const loop=now=>{ if(fin) return; const dt=Math.min(0.05,(now-last)/1000); last=now; nextSpawn-=dt;
       if(nextSpawn<=0&&spawned<N){ const i=spawned++; nextSpawn=0.8; const b=document.createElement('button'); b.className='item';
-        const cv=document.createElement('canvas'); cv.width=16; cv.height=16; drawToy(cv.getContext('2d'),o.toy,0,0,16,m,dk[i]); b.appendChild(cv);
+        const cv=toyCanvas(o.toy,m,dk[i],i+1); b.appendChild(cv);
         b.onclick=()=>{ if(marked.has(i)) return; marked.add(i); b.classList.add('mark'); AU.sfx(defs.has(i)?'hit':'miss'); };
         belt.appendChild(b); items.push({b,x:-76}); }
+      if(!$('.sample canvas')&&$('.sample')) $('.sample').appendChild(toyCanvas(o.toy,m,null,0));
       for(const it of items){ if(it.done) continue; it.x+=speed*dt; it.b.style.left=it.x+'px';
         if(it.x>W){ it.done=true; it.b.remove(); gone++; const cl=$('#cleft'); if(cl) cl.textContent=`지나간 물건 ${gone} / ${N}`; } }
       if(gone>=N) return end();

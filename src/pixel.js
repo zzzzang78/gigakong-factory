@@ -212,3 +212,33 @@ PX.scene = function(c,o,tick){
   if(o.place==='festival') o.festival=true;
   f(c,o,tick||0);
 };
+
+/* ===== 품질 검사용 물건 그림 (테두리 + 눈에 보이는 불량) ===== */
+const DEFECTS = {crack:'금 감',chip:'깨진 조각',color:'색 얼룩',bent:'휨·삐뚤어짐',bubble:'기포·구멍',short:'덜 채워짐'};
+function defectKinds(procId){
+  if(['castp'].includes(procId)) return ['bubble','chip','crack'];
+  if(['inject','mold','thermo','print3d'].includes(procId)) return ['short','bubble','color'];
+  if(['press'].includes(procId)) return ['bent','chip','short'];
+  if(['kiln'].includes(procId)) return ['crack','chip','color'];
+  return ['crack','chip','bent'];
+}
+function toyCanvas(type,m,defect,seed){
+  const S16=document.createElement('canvas'); S16.width=16; S16.height=16; const c=S16.getContext('2d');
+  drawToy(c,type,0,0,16,m,null);
+  const d=c.getImageData(0,0,16,16).data, op=(x,y)=>x>=0&&y>=0&&x<16&&y<16&&d[(y*16+x)*4+3]>0;
+  const pts=[]; for(let y=0;y<16;y++) for(let x=0;x<16;x++) if(op(x,y)) pts.push([x,y]);
+  const rnd=k=>{const v=Math.sin((seed||1)*999+k*77)*10000;return v-Math.floor(v);};
+  if(defect==='crack'){ c.save(); c.globalCompositeOperation='source-atop'; c.fillStyle='#1d1410'; let x=5+Math.floor(rnd(1)*6); for(let y=1;y<15;y++){ x+=Math.round(rnd(y)*2-1); c.fillRect(x,y,1,1); if(y%3===0) c.fillRect(x+1,y,1,1);} c.restore(); }
+  if(defect==='chip'){ const edge=pts.filter(([x,y])=>!op(x+1,y)||!op(x,y-1)); const [ex,ey]=edge[Math.floor(rnd(2)*edge.length)]||[12,3]; c.save(); c.globalCompositeOperation='destination-out'; c.beginPath(); c.arc(ex,ey,3,0,Math.PI*2); c.fill(); c.restore(); }
+  if(defect==='color'){ c.save(); c.globalCompositeOperation='source-atop'; const [px,py]=pts[Math.floor(pts.length/2)]||[8,8]; c.fillStyle='#7d2fb3'; c.fillRect(px-3,py-2,6,5); c.fillStyle='#b05fd8'; c.fillRect(px-2,py-1,3,2); c.restore(); }
+  if(defect==='bubble'){ c.save(); c.globalCompositeOperation='destination-out'; for(let i=0;i<3;i++){ const [px,py]=pts[Math.floor(rnd(10+i)*pts.length)]||[8,8]; c.fillRect(px,py,2,2);} c.restore(); c.save(); c.globalCompositeOperation='source-atop'; }
+  if(defect==='short'){ c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(rnd(3)<0.5?0:10,0,6,16); c.restore(); }
+  /* 테두리 + 확대(휨은 기울여 그림) */
+  const out=document.createElement('canvas'); out.width=20; out.height=20; const o=out.getContext('2d');
+  const d2=c.getImageData(0,0,16,16).data, op2=(x,y)=>x>=0&&y>=0&&x<16&&y<16&&d2[(y*16+x)*4+3]>0;
+  const tmp=document.createElement('canvas'); tmp.width=18; tmp.height=18; const t=tmp.getContext('2d');
+  t.fillStyle='#3a241a'; for(let y=-1;y<=16;y++) for(let x=-1;x<=16;x++) if(!op2(x,y)&&(op2(x+1,y)||op2(x-1,y)||op2(x,y+1)||op2(x,y-1))) t.fillRect(x+1,y+1,1,1);
+  t.drawImage(S16,1,1);
+  if(defect==='bent'){ o.save(); o.translate(10,10); o.rotate(0.38); o.drawImage(tmp,-9,-9); o.restore(); } else o.drawImage(tmp,1,1);
+  return out;
+}

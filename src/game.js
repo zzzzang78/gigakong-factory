@@ -369,35 +369,40 @@ STEP.qc=()=>new Promise(res=>{
   const pre=0.5*matFit+0.3*((S.make.pfit/2)*0.6+S.make.timing*0.4)+0.2*((S.make.jfit/2)*0.6+(S.make.jq??0.6)*0.4);
   const N=[8,12,16,16][S.mech], nDef=clamp(Math.round((1-pre)*N*0.55)+1,1,Math.floor(N/2));
   const defs=new Set(); while(defs.size<nDef) defs.add(Math.floor(Math.random()*N));
-  const kinds=['crack','chip','color','bent'], dk={}; defs.forEach(i=>dk[i]=pick(kinds));
-  const sensor=S.mech>=3, total=(S.flags.qcStep?22:15)+(sensor?5:0);
+  const kinds=defectKinds(S.make.proc), dk={}; defs.forEach(i=>dk[i]=pick(kinds));
+  const sensor=S.mech>=3, total=(S.flags.qcStep?24:18)+(sensor?5:0);
   const marked=new Set(sensor?[...defs]:[]);
   const pr=PROCS.find(x=>x.id===S.make.proc);
-  if(!sensor&&pr&&pr.mech===2){ SC.face='kong_think'; idleDlg('컨베이어 위로 물건이 쏟아져 나와! 불량을 놓치지 마!');
-    conveyorQC(o,m,N,defs,dk).then(mk=>{ marked.clear(); mk.forEach(i=>marked.add(i)); finish(); }); }
-  else {
-  SC.face='kong_think';
-  idleDlg(sensor?'센서가 불량으로 보이는 걸 찾아 줬어. 확인만 하면 돼!':'불량품을 찾아서 눌러 빼내자! 금 간 것, 깨진 것, 색이 이상한 것, 휜 것!');
-  side(`<h2>④ 품질 검사 ${sensor?'<span class="badge">🤖 센서 검사</span>':''}</h2><p>불량품을 눌러 ✖️ 표시하고 <b>검사 끝</b>을 눌러요. 멀쩡한 걸 빼면 손해예요!</p>
-    <div class="timer"><i id="tbar" style="width:100%"></i></div><div class="qc" id="qcg"></div>
-    <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="tleft"></span><button class="btn" id="done">검사 끝</button></div>`);
-  const g=$('#qcg');
-  for(let i=0;i<N;i++){
-    const b=document.createElement('button'); if(marked.has(i)){b.classList.add('mark');b.classList.add('sensor');}
-    const cv=document.createElement('canvas'); cv.width=16;cv.height=16; drawToy(cv.getContext('2d'),o.toy,0,0,16,m,dk[i]); b.appendChild(cv);
-    b.onclick=()=>{if(marked.has(i)){marked.delete(i);b.classList.remove('mark','sensor');}else{marked.add(i);b.classList.add('mark');}};
-    g.appendChild(b);
-  }
-  var iv=null; let left=total; iv=setInterval(()=>{left-=0.25;$('#tbar').style.width=(left/total*100)+'%';$('#tleft').textContent=`남은 시간 ${Math.ceil(left)}초`;if(left<=0)finish();},250);
-  async function finish(){ if(finish.done)return; finish.done=true; if(iv)clearInterval(iv);
-    let found=0,falseRm=0; marked.forEach(i=>defs.has(i)?found++:falseRm++); const missed=nDef-found;
+  const icon=i=>{ const cv=toyCanvas(o.toy,m,dk[i],i+1); cv.className='toy'; return cv; };
+  const guide=`<div class="qcguide"><div class="sample"><b>✅ 견본(정상품)</b></div><div><b>이런 불량을 찾아요</b><div class="chips">${kinds.map(k=>`<span class="chip bad">${DEFECTS[k]}</span>`).join('')}</div></div></div>`;
+  let finish;
+  const reveal=async()=>{ let found=0,falseRm=0; marked.forEach(i=>defs.has(i)?found++:falseRm++); const missed=nDef-found;
+    document.querySelectorAll('[data-qi]').forEach(b=>{ const i=+b.dataset.qi; if(defs.has(i)&&!marked.has(i)) b.classList.add('miss'); if(!defs.has(i)&&marked.has(i)) b.classList.add('wrong'); if(defs.has(i)) b.title=DEFECTS[dk[i]]; });
     S.make.qc={n:N,nDef,found,missed,falseRm};
     if(missed===0&&falseRm===0) addStars(STAR.qcPerfect,'완벽한 검사!');
-    await say('owl',`불량 ${nDef}개 중 ${found}개를 찾았어요.${missed?` ${missed}개는 그대로 손님께 갈 거예요.`:''}${falseRm?` 멀쩡한 물건 ${falseRm}개를 잘못 뺐어요.`:''}`);
-    advance(); res();
+    await say('owl',`불량 ${nDef}개 중 ${found}개를 찾았어요.${missed?` 놓친 ${missed}개(빨간 테두리)는 그대로 손님께 가요.`:''}${falseRm?` 멀쩡한 물건 ${falseRm}개(노란 테두리)를 잘못 뺐어요.`:''} 견본과 비교하는 것이 품질 검사의 기본이에요.`);
+    advance(); res(); };
+  if(!sensor&&pr&&pr.mech===2){ SC.face='kong_think'; idleDlg('컨베이어 위로 물건이 쏟아져 나와! 견본과 다른 걸 골라내!');
+    conveyorQC(o,m,N,defs,dk,guide).then(mk=>{ marked.clear(); mk.forEach(i=>marked.add(i)); S.make.qc=null; side(`<h2>④ 품질 검사 결과</h2>${guide}<div class="qc" id="qcg"></div>`);
+      const g=$('#qcg'); for(let i=0;i<N;i++){ const b=document.createElement('button'); b.dataset.qi=i; if(marked.has(i)) b.classList.add('mark'); b.appendChild(icon(i)); g.appendChild(b); }
+      $('.sample').appendChild(toyCanvas(o.toy,m,null,0)); reveal(); });
+    return; }
+  SC.face='kong_think';
+  idleDlg(sensor?'센서가 불량으로 보이는 걸 찾아 줬어. 견본과 비교해서 확인만 하면 돼!':'견본과 비교해서 다른 걸 찾아 눌러 빼내자!');
+  side(`<h2>④ 품질 검사 ${sensor?'<span class="badge">🤖 센서 검사</span>':''}</h2>${guide}
+    <div class="timer"><i id="tbar" style="width:100%"></i></div><div class="qc" id="qcg"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="tleft"></span><button class="btn" id="done">검사 끝</button></div>`);
+  $('.sample').appendChild(toyCanvas(o.toy,m,null,0));
+  const g=$('#qcg');
+  for(let i=0;i<N;i++){
+    const b=document.createElement('button'); b.dataset.qi=i; if(marked.has(i)){b.classList.add('mark');b.classList.add('sensor');}
+    b.appendChild(icon(i));
+    b.onclick=()=>{ if(g.dataset.done) return; if(marked.has(i)){marked.delete(i);b.classList.remove('mark','sensor');}else{marked.add(i);b.classList.add('mark');AU.sfx('click');}};
+    g.appendChild(b);
   }
-  $('#done').onclick=finish;
-  }
+  let left=total; const iv=setInterval(()=>{left-=0.25;const tb=$('#tbar');if(tb)tb.style.width=(left/total*100)+'%';const tl=$('#tleft');if(tl)tl.textContent=`남은 시간 ${Math.ceil(left)}초`;if(left<=0)fin();},250);
+  let done=false; const fin=()=>{ if(done) return; done=true; clearInterval(iv); g.dataset.done=1; reveal(); };
+  $('#done').onclick=fin;
 });
 
 /* ===== 제한 시간 위기 ===== */
