@@ -765,7 +765,10 @@ async function doLogin(){
     startGame();
   }catch(e){console.error(e);$('#lgo').disabled=false;err('연결에 문제가 있어요: '+(e.code||e.message));}
 }
+function startPreview(){ closeModal(); ME={code:'PREVIEW',id:'teacher',cls:0,num:'선생님',preview:true}; ROOM=null;
+  S=JSON.parse(localStorage.getItem('gkf_state_preview')||'null')||freshState(); startGame(); }
 async function teacherPreview(){
+  if(DB.isTeacher()){ startPreview(); return; }
   modal(`<h2>👩‍🏫 선생님 미리보기</h2><p>교사 계정 비밀번호를 넣으면 모든 날짜가 열린 상태로 해 볼 수 있어요. 기록은 이 브라우저에만 남고 통계에 들어가지 않아요.</p>
    <input id="tpw" type="password" style="width:100%;padding:8px;font-size:16px" placeholder="교사 비밀번호"><div id="terr" style="color:var(--accent);min-height:20px"></div>
    <button class="btn" id="tgo">시작</button> <button class="btn ghost" id="treset">미리보기 기록 지우기</button>`);
@@ -795,4 +798,8 @@ setInterval(async()=>{try{const v=(await (await fetch('version.txt?'+Date.now())
   await DB.init();
   await PX.load(Object.values(CH).map(c=>c.img));
   showLogin();
+  if(/[?&]preview=1/.test(location.search)){
+    if(DB.isTeacher()) startPreview();
+    else { teacherPreview(); }
+  }
 })();

@@ -31,10 +31,15 @@ function frame(){
   $('#tapp').innerHTML=`<header class="th"><b>👩‍🏫 ${GAME_NAME}</b>
    <select id="rsel">${T.rooms.map(r=>`<option value="${r.code}" ${T.room&&r.code===T.room.code?'selected':''}>${esc(r.name)} (${r.code})</option>`).join('')||'<option>방 없음</option>'}</select>
    <nav>${[['rooms','🏫 방 관리'],['open','📅 날짜 열기'],['prog','📊 진행 현황'],['stats','📈 엔딩 통계'],['set','⚙️ 설정'],['pw','🔑 비밀번호']].map(([k,n])=>`<button data-t="${k}" class="${T.tab===k?'on':''}">${n}</button>`).join('')}</nav>
+   <button class="btn sm" id="stu" title="모든 날짜가 열린 선생님 미리보기로 학생 화면을 새 탭에 열어요">🎮 학생 화면 열기</button>
+   <button class="btn ghost sm" id="stucopy" title="학생들에게 알려 줄 주소를 복사해요">🔗 학생 주소 복사</button>
    <span class="muted">${DB.online?'🟢 서버':'🧪 연습'}</span><button class="btn ghost" id="out" style="padding:4px 8px;font-size:13px">로그아웃</button></header><main id="tm"></main>`;
   $('#rsel').onchange=e=>{T.room=T.rooms.find(r=>r.code===e.target.value);localStorage.setItem('gkf_troom',T.room.code);watch();render();};
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T.tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));render();});
   $('#out').onclick=async()=>{await DB.teacherLogout();location.reload();};
+  const stuUrl=location.href.replace(/teacher\.html.*$/,'');
+  $('#stu').onclick=()=>window.open(stuUrl+'index.html?preview=1','_blank');
+  $('#stucopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(stuUrl); toast('학생 주소를 복사했어요: '+stuUrl);}catch(e){ toast('주소: '+stuUrl,6000);} };
 }
 function watch(){ if(T.un)T.un(); if(!T.room)return; T.un=DB.watchRoom(T.room.code,r=>{if(r){T.room=r;if(T.tab==='open')render();}}); }
 async function loadData(){ if(!T.room)return; [T.students,T.board]=await Promise.all([DB.listStudents(T.room.code),DB.listBoard(T.room.code)]); }
