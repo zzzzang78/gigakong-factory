@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isTeacher() { return signedIn() && request.auth.token.email == 'teacher@zzzzang78.github.io'; }
+
+    match /factory_rooms/{room} {
+      allow get: if signedIn();
+      allow list, create, update, delete: if isTeacher();
+
+      // 학생 기록: 학생은 자기 PIN을 바꿀 수 없음(선생님이 초기화한 경우만 새로 정함)
+      match /students/{sid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.pinHash is string;
+        allow update: if isTeacher() || (signedIn() && (
+                         !('pinHash' in resource.data) || resource.data.pinHash == null ||
+                         request.resource.data.pinHash == resource.data.pinHash));
+        allow delete: if isTeacher();
+      }
+      // 반 통계용 요약
+      match /board/{sid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn();
+        allow delete: if isTeacher();
+      }
+    }
+  }
+}

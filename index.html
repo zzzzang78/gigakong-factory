@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기가콩 공방에서 공장까지</title><link rel="icon" href="img/kong_02_joy.png"><style>@import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
+*{box-sizing:border-box}
+:root{--bg:#2b211c;--panel:#f6ead2;--panel2:#efdcb8;--ink:#3a241a;--line:#5a3a22;--accent:#e9573f;--good:#3c9a4a;--blue:#2f80c9;--gold:#f2c230}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Galmuri11','Pretendard','Malgun Gothic',sans-serif;font-size:15px;overflow:hidden}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+img.px,canvas{image-rendering:pixelated}
+.hide{display:none!important}
+/* 위 막대 */
+#top{height:46px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#1d1612;color:#f6ead2;border-bottom:3px solid var(--line)}
+#top .title{font-family:'Galmuri9','Galmuri11';font-size:13px;opacity:.85;white-space:nowrap}
+#top .day{background:var(--gold);color:var(--ink);padding:3px 8px;border-radius:3px;font-weight:bold;white-space:nowrap}
+#top .mech{font-size:12px;opacity:.85;white-space:nowrap}
+.stats{display:flex;gap:6px;flex:1;min-width:0}
+.stat{display:flex;align-items:center;gap:3px;font-size:12px;min-width:0}
+.stat .bar{width:46px;height:8px;background:#4a3a30;border:1px solid #000;position:relative}
+.stat .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good)}
+.stat .bar i.low{background:var(--accent)}
+.money{white-space:nowrap;font-weight:bold}
+.menu{display:flex;gap:4px}
+.menu button{background:#3d2e25;color:#f6ead2;border:2px solid #6b4a36;padding:3px 7px;font-size:13px;border-radius:3px}
+.menu button:hover{background:#5a4130}
+#save{font-size:11px;opacity:.8;white-space:nowrap;width:62px;text-align:right}
+/* 본문 */
+#main{display:flex;gap:10px;padding:8px 10px;height:calc(100% - 46px)}
+#stage{flex:0 0 auto;width:min(768px,56vw);display:flex;flex-direction:column;gap:8px}
+#scene{transition:opacity .25s;width:100%;aspect-ratio:2/1;background:#000;border:4px solid var(--line);display:block}
+#dlg{flex:1;min-height:120px;max-height:170px;background:#fff8e8;border:4px solid var(--line);box-shadow:inset 0 0 0 3px #e9d2a8;display:flex;gap:10px;padding:10px;position:relative;cursor:pointer;user-select:none}
+#dlg .face{width:84px;height:84px;flex:0 0 84px;background:#f3e2c0;border:3px solid var(--line);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#dlg .face img{height:132px;margin-bottom:-40px}
+#dlg .face.none{display:none}
+#dlg .nm{font-weight:bold;color:var(--accent);margin-bottom:4px}
+#dlg .tx{line-height:1.6;font-size:16px;white-space:pre-wrap}
+#dlg .more{position:absolute;right:12px;bottom:8px;font-size:12px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+#side{flex:1;min-width:0;background:var(--panel);border:4px solid var(--line);padding:12px;overflow:auto}
+#side h2{margin:0 0 8px;font-size:18px}
+#side h3{margin:10px 0 6px;font-size:15px}
+.muted{opacity:.7;font-size:13px}
+.btn{background:var(--accent);color:#fff;border:3px solid var(--line);padding:9px 14px;border-radius:4px;font-weight:bold;box-shadow:0 3px 0 var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.ghost{background:#fff8e8;color:var(--ink)}
+.btn.blue{background:var(--blue)}
+.btn.green{background:var(--good)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.choices.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.choices.two .choice{padding:7px 8px;font-size:14px}
+.choice{text-align:left;background:#fff8e8;border:3px solid var(--line);padding:10px 12px;border-radius:4px;font-size:15px;line-height:1.4}
+.choice:hover:not(:disabled){background:#ffe9b8}
+.choice:disabled{opacity:.45}
+.choice small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.card{background:#fff8e8;border:3px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:#ffe9b8;border:2px solid var(--line);border-radius:12px;padding:2px 9px;font-size:13px}
+.chip.bad{background:#ffd2c8}.chip.ok{background:#d6f0c8}
+.tabs{display:flex;gap:5px;margin:6px 0}
+.tabs button{flex:1;background:#efdcb8;border:3px solid var(--line);padding:6px 2px;border-radius:4px;font-size:14px}
+.tabs button.on{background:var(--gold);font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mat{background:#fff8e8;border:3px solid var(--line);border-radius:4px;padding:8px;text-align:left;font-size:13px;line-height:1.45}
+.mat b{font-size:14px}
+.mat.on{background:#ffe9b8;outline:3px solid var(--accent)}
+.mat .cost{float:right;font-size:12px}
+.proc{display:flex;gap:8px;align-items:center}
+.proc .ic{font-size:22px;width:30px;text-align:center}
+/* 타이밍 */
+.timing{position:relative;height:46px;background:#3a2a20;border:3px solid var(--line);margin:12px 0;border-radius:4px;overflow:hidden}
+.timing .zone{position:absolute;top:0;bottom:0;background:rgba(109,251,109,.55)}
+.timing .near{position:absolute;top:0;bottom:0;background:rgba(242,194,48,.35)}
+.timing .cur{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;box-shadow:0 0 4px #fff}
+.hits{display:flex;gap:6px;justify-content:center;font-size:20px}
+/* 품질 검사 */
+.qc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.qc button{background:#fff8e8;border:3px solid var(--line);border-radius:4px;padding:2px;position:relative;height:76px}
+.qc button canvas{width:64px;height:64px}
+.qc button.mark{background:#ffd2c8;border-color:var(--accent)}
+.qc button.mark::after{content:'✖';position:absolute;right:4px;top:0;color:var(--accent);font-size:18px}
+.qc button.sensor{animation:sense .6s infinite alternate}
+@keyframes sense{to{box-shadow:0 0 0 3px #ff3b3b}}
+.timer{height:10px;background:#3a2a20;border:2px solid var(--line);margin-top:6px}
+.timer i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
+/* 결과 */
+.res-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #c9a87a}
+.delta{font-weight:bold}.delta.up{color:var(--good)}.delta.dn{color:var(--accent)}
+.stars{color:#e0a800;font-size:18px;letter-spacing:2px}
+/* 모달 */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+#modal .box{background:var(--panel);border:4px solid var(--line);border-radius:4px;width:min(880px,94vw);max-height:90vh;overflow:auto;padding:16px;position:relative}
+#modal .x{position:absolute;right:10px;top:8px;background:none;border:none;font-size:22px}
+#modal h2{margin:0 0 10px}
+.dex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dex .card{font-size:13px;line-height:1.45;margin:0}
+.dex .lock{opacity:.5}
+.endgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.endgrid .card{text-align:center;margin:0;font-size:13px}
+.endgrid .ic{font-size:30px}
+.shop{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.shop .card{text-align:center;margin:0}
+.shop .ic{font-size:30px}
+.barrow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.barrow .lb{width:170px;flex:0 0 170px}
+.barrow .bb{flex:1;height:18px;background:#e9d7b5;border:2px solid var(--line);position:relative}
+.barrow .bb i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.barrow .n{width:42px;text-align:right}
+#toast{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#toast div{background:#1d1612;color:#fff;padding:8px 14px;border:2px solid var(--gold);border-radius:4px;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+/* 입장 */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:24px;background:radial-gradient(#4a372c,#1d1612)}
+#login .box{background:var(--panel);border:4px solid var(--line);padding:20px;width:400px;border-radius:4px}
+#login h1{font-size:24px;margin:0 0 4px;text-align:center}
+#login label{display:block;margin:8px 0 3px;font-size:14px}
+#login input,#login select{width:100%;padding:8px;font-size:16px;border:3px solid var(--line);border-radius:4px;font-family:inherit;background:#fff8e8}
+#login .err{color:var(--accent);min-height:20px;font-size:13px;margin-top:6px}
+#login .row{display:flex;gap:8px}#login .row>div{flex:1}
+.recent{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.recent button{background:#fff8e8;border:2px solid var(--line);border-radius:4px;padding:4px 8px;font-size:13px}
+#tlink{position:fixed;right:8px;bottom:6px;font-size:12px;color:#c9b08a;opacity:.7;z-index:40}
+.badge{display:inline-block;background:var(--blue);color:#fff;font-size:11px;padding:1px 6px;border-radius:8px}
+.title-art{display:flex;justify-content:center;gap:6px;align-items:flex-end}
+.title-art img{height:132px}
+/* 엔딩 */
+.ending-ic{font-size:44px}
+.replay{position:relative}
+.replay .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(29,22,18,.85);color:#fff;padding:10px 14px;font-size:16px;line-height:1.5}
+.replay .cap b{color:var(--gold)}
+@media (max-height:640px){#dlg{min-height:100px}#dlg .tx{font-size:15px}}
+
+#stage{position:relative}
+#daycard{position:absolute;left:0;right:0;top:0;aspect-ratio:2/1;background:#14100d;display:flex;align-items:center;justify-content:center;text-align:center;color:#f6ead2;z-index:5;animation:dcin .5s;cursor:pointer;border:4px solid var(--line)}
+#daycard.out{animation:dcout .4s forwards}
+#daycard .dc1{font-family:'Galmuri11';font-size:56px;color:var(--gold);letter-spacing:6px}
+#daycard .dc2{font-size:22px;margin-top:6px}
+#daycard .dc3{font-size:15px;opacity:.7;margin-top:10px}
+@keyframes dcin{from{opacity:0}}@keyframes dcout{to{opacity:0}}
+.diary{background:repeating-linear-gradient(#fffdf6,#fffdf6 27px,#cfe0f0 28px);border:3px solid var(--line);border-left:14px solid #c0392b;padding:8px 14px;line-height:28px;font-size:16px;border-radius:3px}
+.diary p{margin:0 0 0;}
+.lathe{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.lathe .seg{width:90px;height:150px;position:relative;border:3px solid var(--line);background:repeating-linear-gradient(90deg,#c9d0d6 0 8px,#9aa4ad 8px 16px);background-size:16px 100%;animation:spin .3s linear infinite;opacity:.55}
+.lathe .seg.on{opacity:1;outline:3px solid var(--gold)}
+@keyframes spin{to{background-position:16px 0}}
+.lathe .stock{position:absolute;inset:0}.lathe .stock i{position:absolute;left:0;right:0;top:0;background:#3a2a20;height:0}
+.lathe .tg{position:absolute;left:-6px;right:-6px;height:3px;background:#e9573f}
+.therm{position:relative;height:44px;margin:14px 0 30px;border:3px solid var(--line);border-radius:4px;background:linear-gradient(90deg,#4fb3e0,#f2c230 50%,#e9573f)}
+.therm .tz{position:absolute;top:0;bottom:0;background:rgba(109,251,109,.55);border-left:2px solid #fff;border-right:2px solid #fff}
+.therm .tn{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #222}
+.therm .tn.bad{background:#222}
+.therm .tl,.therm .tr{position:absolute;bottom:-22px;font-size:12px}.therm .tl{left:0}.therm .tr{right:0}
+.belt{position:relative;height:110px;margin-top:10px;background:repeating-linear-gradient(90deg,#444 0 18px,#555 18px 36px);border:3px solid var(--line);overflow:hidden;animation:beltmove .5s linear infinite}
+@keyframes beltmove{to{background-position:36px 0}}
+.belt .item{position:absolute;top:18px;left:-76px;width:72px;height:72px;background:#fff8e8;border:3px solid var(--line);border-radius:4px;padding:2px}
+.belt .item canvas{width:62px;height:62px}
+.belt .item.mark{background:#ffd2c8;border-color:var(--accent);opacity:.6}
+.crisis{border:4px solid var(--accent);animation:alarm .5s infinite alternate}
+@keyframes alarm{to{box-shadow:0 0 0 4px rgba(233,87,63,.5)}}
+.cbar{height:14px;background:#3a2a20;border:2px solid var(--line);margin:8px 0}.cbar i{display:block;height:100%;background:var(--accent);transition:width .1s linear}
+.shake{animation:shake .4s 3}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.swatch{display:flex;gap:8px;flex-wrap:wrap}.swatch button{width:58px;height:40px;border:3px solid var(--line);border-radius:4px}.swatch button.on{outline:3px solid #222}
+.hint{font-size:12px;color:#6b4a36;margin-top:4px}
+
+#login .howto{width:520px;max-height:94vh;overflow:auto;font-size:14px;line-height:1.5}
+#login .howto h3,.howto-modal h3{margin:10px 0 4px;font-size:15px}
+.how-story{background:#fff8e8;border:3px solid var(--line);border-radius:4px;padding:8px 10px}
+.how-steps{margin:0;padding-left:20px}.how-steps li{margin:2px 0}
+.how-tips{margin:0;padding-left:18px}.how-tips li{margin:2px 0}
+.howto-modal{font-size:15px;line-height:1.55}
+@media (max-width:1000px){#login .howto{display:none}}
+</style>
+<script src="config.js"></script></head><body>
+<div id="login"></div>
+<div id="app" class="hide">
+ <header id="top"><span class="title">기가콩 공방에서 공장까지</span><span class="day" id="tday"></span><span class="mech" id="tmech"></span>
+  <div class="stats" id="tstats"></div><span class="money" id="tmoney"></span>
+  <div class="menu"><button onclick="openDex()" title="재료 도감">📖</button><button onclick="openLab()" title="재료 실험실">🧪</button><button onclick="openEndDex()" title="엔딩 도감">🏆</button><button onclick="openShop()" title="공방 꾸미기">🎨</button><button onclick="openClassStats()" title="우리 반 통계">📊</button><button onclick="openHelp()" title="도움말">❔</button><button onclick="soundBtn()" title="소리 켜기/끄기" id="snd">🔊</button><button onclick="logout()" title="나가기" id="tme"></button></div>
+  <span id="save"></span></header>
+ <div id="main"><section id="stage"><canvas id="scene"></canvas><div id="dlg"></div></section><aside id="side"></aside></div>
+</div>
+<div id="modal" class="hide"></div><div id="toast"></div>
+<a id="tlink" href="teacher.html">선생님</a>
+<script>/* ===== 기가콩 공방에서 공장까지 : 게임 데이터 ===== */
+const GAME_NAME = '기가콩 공방에서 공장까지';
+const VERSION = '1.2.0';
+
+/* 캐릭터 (img/*.png 도트) */
+const CH = {
+  kong:{n:'기가콩',img:'kong_01_idle'}, kong_joy:{n:'기가콩',img:'kong_02_joy'}, kong_shock:{n:'기가콩',img:'kong_10_shock'},
+  kong_think:{n:'기가콩',img:'kong_11_think'}, kong_fix:{n:'기가콩',img:'kong_07_fix'}, kong_thumb:{n:'기가콩',img:'kong_09_thumb'},
+  grandma:{n:'할머니 원숭이',img:'grandma'}, owl:{n:'부엉이 선생님',img:'owl_teacher'}, fox:{n:'여우 판매자',img:'fox_seller'},
+  raccoon:{n:'너구리 중개인',img:'raccoon_agent'}, hedgehog:{n:'고슴도치 가게 주인',img:'hedgehog_shop'},
+  turtle:{n:'거북이 상담사',img:'turtle_counselor'}, dog:{n:'강아지 이웃',img:'dog_neighbor'},
+  toto:{n:'토토',img:'toto'}, gomgom:{n:'곰곰',img:'gomgom'}, nyang:{n:'냥냥',img:'nyangnyang'},
+  mom:{n:'엄마 원숭이',img:'mom'}, dad:{n:'아빠 원숭이',img:'dad'},
+  kong_phone:{n:'기가콩',img:'kong_phone'}, kong_diary:{n:'기가콩',img:'kong_diary'},
+  grandma_phone:{n:'할머니 원숭이',img:'grandma'}, grandma_smile:{n:'할머니 원숭이',img:'grandma_smile'},
+  raccoon_sly:{n:'너구리 중개인',img:'raccoon_sly'}, gomgom_sad:{n:'곰곰',img:'gomgom_sad'}, gomgom_happy:{n:'곰곰',img:'gomgom_happy'},
+  fox_wink:{n:'여우 판매자',img:'fox_wink'}, toto_happy:{n:'토토',img:'toto_happy'}, toto_worry:{n:'토토',img:'toto_worry'}, nyang_happy:{n:'냥냥',img:'nyang_happy'}, nyang_worry:{n:'냥냥',img:'nyang_worry'}
+};
+
+/* 공방 수치 */
+const STATS = [
+  {k:'q',n:'품질',i:'🔧'},{k:'p',n:'생산성',i:'⏱️'},{k:'s',n:'안전',i:'⛑️'},
+  {k:'e',n:'환경',i:'🌿'},{k:'t',n:'마을 신뢰',i:'🤝'}
+];
+const START = {q:50,p:35,s:50,e:60,t:50,m:300};
+
+/* 기계화 단계 */
+const MECH = [
+  {n:'수공업',d:'손 공구(톱·끌·망치)로 하나씩 정성껏'},
+  {n:'기계화',d:'전동 톱·드릴·선반으로 빠르게'},
+  {n:'자동화·대량 생산',d:'분업·컨베이어·사출 성형기로 같은 물건을 많이'},
+  {n:'스마트 공장',d:'센서·데이터·로봇 팔로 불량을 자동으로 찾고, 3D 프린터로 맞춤 생산'}
+];
+
+/* ===== 재료 =====
+ 성질 1~5: str 튼튼함, wat 물·녹에 강함, lit 가벼움, heat 열에 강함, rec 재활용 쉬움, safe 아이에게 안전(깨짐·가시 없음)
+ cost 하나당 재료비(🪙), beauty 무늬·느낌, brittle 충격에 깨짐, kind: thermo(열가소성) / set(열경화성) */
+const CATS = [
+  {k:'wood',n:'목재',i:'🪵'},{k:'metal',n:'금속',i:'⚙️'},{k:'plastic',n:'플라스틱',i:'🧴'},{k:'etc',n:'세라믹·친환경',i:'🏺'}
+];
+const MATS = [
+  {id:'solid',cat:'wood',n:'원목',str:4,wat:2,lit:2,heat:2,rec:4,safe:4,cost:9,beauty:5,
+   d:'통나무를 그대로 켠 나무. 무늬가 예쁘고 튼튼하지만, 습도(공기 중 물기)에 따라 휘거나 갈라지고 비싸요.',
+   lab:{water:'하룻밤 담갔더니 부풀고 결을 따라 금이 갔어요.',drop:'쿵! 끄떡없어요. 모서리만 살짝 눌렸어요.',heat:'뜨거운 냄비를 오래 두니 그을렸어요. 불에 타요.',bend:'잘 안 휘어요. 세게 누르면 결 방향으로 쪼개져요.',melt:'녹지 않아요. 대신 잘라서 다시 쓰거나 땔감·톱밥으로 써요.',weigh:'손바닥만 한 조각: 꽤 묵직해요.'}},
+  {id:'ply',cat:'wood',n:'합판',str:3,wat:2,lit:3,heat:2,rec:3,safe:4,cost:5,beauty:2,wide:true,
+   d:'얇은 나무판을 결 방향이 엇갈리게 겹쳐 붙인 판. 잘 안 휘고 넓은 판을 만들 수 있어요.',
+   lab:{water:'겉은 버티지만 오래 두니 판 사이가 벌어졌어요.',drop:'튼튼해요. 넓은 판인데도 휘지 않아요.',heat:'그을리고 타요.',bend:'결이 엇갈려 있어서 어느 방향으로도 잘 안 휘어요.',melt:'녹지 않아요. 접착제 때문에 재활용이 원목보다 조금 어려워요.',weigh:'같은 크기 원목보다 조금 가벼워요.'}},
+  {id:'glulam',cat:'wood',n:'집성재',str:5,wat:2,lit:2,heat:2,rec:3,safe:4,cost:7,beauty:3,big:true,
+   d:'작은 나무 조각들을 결을 맞춰 붙여 크게 만든 나무. 크고 튼튼하며 변형(휘거나 뒤틀림)이 적어요.',
+   lab:{water:'물에는 원목처럼 약해요. 칠(도장)이 필요해요.',drop:'아주 튼튼해요. 큰 기둥도 만들 수 있어요.',heat:'타요.',bend:'원목보다 덜 뒤틀려요.',melt:'녹지 않아요.',weigh:'묵직해요.'}},
+  {id:'mdf',cat:'wood',n:'MDF·파티클보드',str:2,wat:1,lit:2,heat:2,rec:2,safe:3,cost:2,beauty:1,screwWeak:true,
+   d:'나무 부스러기·섬유를 접착제로 눌러 굳힌 판. 싸고 표면이 매끈하지만 물에 약하고 나사가 잘 안 박혀요.',
+   lab:{water:'금방 퉁퉁 불어서 부서졌어요!',drop:'모서리가 부스러졌어요.',heat:'타요.',bend:'뚝 부러져요.',melt:'녹지 않아요. 접착제가 섞여 재활용이 어려워요.',weigh:'의외로 묵직해요.'}},
+  {id:'iron',cat:'metal',n:'순철',str:2,wat:1,lit:1,heat:4,rec:5,safe:3,cost:4,beauty:2,soft:true,
+   d:'거의 철로만 된 금속. 무르고 잘 늘어나요(연성). 녹이 잘 슬어서 튼튼해야 하는 부품에는 맞지 않아요.',
+   lab:{water:'이틀 만에 빨간 녹이 슬었어요.',drop:'찌그러졌지만 깨지진 않아요.',heat:'아주 뜨거워도 버텨요.',bend:'쉽게 휘어요. 무른 금속이에요.',melt:'녹여서 다시 쓸 수 있어요.',weigh:'아주 무거워요.'}},
+  {id:'steel',cat:'metal',n:'강철(탄소강)',str:5,wat:2,lit:1,heat:5,rec:5,safe:3,cost:5,beauty:2,
+   d:'철에 탄소를 조금 넣어 단단하고 강하게 만든 금속. 바퀴 축·스프링에 좋지만 녹이 슬어 칠이 필요해요.',
+   lab:{water:'며칠 지나니 녹이 슬기 시작했어요. 칠하면 막을 수 있어요.',drop:'끄떡없어요!',heat:'아주 뜨거워도 버텨요.',bend:'세게 눌러도 잘 안 휘고, 놓으면 돌아오려 해요(탄성).',melt:'녹여서 다시 쓸 수 있어요.',weigh:'아주 무거워요.'}},
+  {id:'cast',cat:'metal',n:'주철',str:3,wat:2,lit:1,heat:5,rec:4,safe:2,cost:3,beauty:2,brittle:true,
+   d:'탄소가 많이 든 철. 녹여서 틀에 붓는 주조(쇳물 붓기)에 좋고 단단하지만, 충격을 받으면 깨져요.',
+   lab:{water:'녹이 슬어요.',drop:'쨍! 바닥에 떨어뜨렸더니 두 조각으로 깨졌어요.',heat:'열에 아주 강해요. 무쇠 솥이 주철이에요.',bend:'휘지 않고 갑자기 부러져요(취성).',melt:'녹여서 다시 부을 수 있어요.',weigh:'아주 무거워요.'}},
+  {id:'stain',cat:'metal',n:'스테인리스강',str:5,wat:5,lit:1,heat:5,rec:5,safe:4,cost:9,beauty:3,
+   d:'철에 크롬(니켈)을 넣어 녹이 잘 슬지 않게 한 강철. 튼튼하고 녹에 강하지만 비싸요.',
+   lab:{water:'일주일을 담가도 반짝반짝해요.',drop:'끄떡없어요.',heat:'열에 강해요.',bend:'잘 안 휘어요.',melt:'녹여서 다시 쓸 수 있어요.',weigh:'무거워요.'}},
+  {id:'alu',cat:'metal',n:'알루미늄',str:3,wat:4,lit:5,heat:4,rec:5,safe:4,cost:5,beauty:3,
+   d:'가볍고 녹에 강하며 재활용이 아주 잘 되는 금속. 강철보다는 약해요.',
+   lab:{water:'녹이 거의 안 슬어요.',drop:'살짝 찌그러졌어요.',heat:'열을 잘 전해요(뜨거워져요).',bend:'강철보다 쉽게 휘어요.',melt:'녹여서 다시 쓰기 쉬워요. 캔이 다시 캔이 돼요.',weigh:'금속인데 아주 가벼워요!'}},
+  {id:'abs',cat:'plastic',kind:'thermo',n:'ABS (열가소성)',str:3,wat:5,lit:4,heat:2,rec:4,safe:5,cost:2,beauty:3,
+   d:'단단하고 색이 예쁜 열가소성 플라스틱(열을 가하면 다시 말랑해짐). 블록 장난감에 많이 쓰고 사출 성형으로 대량 생산해요.',
+   lab:{water:'물에 끄떡없어요.',drop:'통! 튕기고 멀쩡해요.',heat:'뜨거운 냄비에 닿았더니 말랑해지며 모양이 일그러졌어요.',bend:'조금 휘다가 돌아와요.',melt:'녹여서 다시 모양을 만들 수 있어요(재활용 가능).',weigh:'가벼워요.'}},
+  {id:'pp',cat:'plastic',kind:'thermo',n:'PP (열가소성)',str:2,wat:5,lit:5,heat:3,rec:4,safe:5,cost:1,beauty:2,
+   d:'가볍고 물에 강하며 잘 휘는 열가소성 플라스틱. 물병·컵·물놀이 장난감에 많이 써요.',
+   lab:{water:'물에 둥둥 떠요. 물에 아주 강해요.',drop:'튕겨요. 멀쩡해요.',heat:'끓는 물 정도는 버티지만 불에 닿으면 녹아요.',bend:'잘 휘고 잘 안 부러져요.',melt:'녹여서 다시 쓸 수 있어요.',weigh:'아주 가벼워요.'}},
+  {id:'melamine',cat:'plastic',kind:'set',n:'멜라민·페놀 수지 (열경화성)',str:4,wat:4,lit:3,heat:5,rec:1,safe:4,cost:4,beauty:2,
+   d:'한 번 열로 굳으면 다시 녹지 않는 열경화성 플라스틱. 열과 전기에 강해 냄비 손잡이·전기 부품에 써요. 재활용은 어려워요.',
+   lab:{water:'물에 강해요.',drop:'단단해요. 세게 떨어뜨리면 금이 가요.',heat:'뜨거운 냄비에 닿아도 그대로예요!',bend:'휘지 않고 단단해요.',melt:'다시 녹지 않아요. 남은 조각은 재활용이 어려워요.',weigh:'보통이에요.'}},
+  {id:'ceramic',cat:'etc',n:'세라믹(도자기)',str:3,wat:5,lit:1,heat:5,rec:2,safe:2,cost:4,beauty:4,brittle:true,
+   d:'흙을 빚어 가마에 구운 재료. 단단하고 열·물에 강하지만 떨어뜨리면 깨지기 쉬워요.',
+   lab:{water:'물에 강해요.',drop:'쨍그랑! 깨졌어요.',heat:'아주 뜨거워도 버텨요.',bend:'휘지 않고 부러져요.',melt:'녹지 않아요. 부순 가루를 다시 쓰기도 해요.',weigh:'무거워요.'}},
+  {id:'recyc',cat:'etc',kind:'thermo',n:'재활용 플라스틱',str:2,wat:5,lit:4,heat:2,rec:5,safe:4,cost:3,beauty:2,eco:true,
+   d:'버려진 열가소성 플라스틱을 녹여 다시 만든 재료. 환경 부담이 적지만 색이 고르지 않고 조금 약해요.',
+   lab:{water:'물에 강해요.',drop:'멀쩡해요.',heat:'열에 약해요.',bend:'조금 약하게 휘어요.',melt:'또 녹여서 다시 쓸 수 있어요.',weigh:'가벼워요.'}},
+  {id:'bio',cat:'etc',kind:'thermo',n:'바이오 플라스틱(PLA)',str:2,wat:3,lit:4,heat:1,rec:4,safe:5,cost:4,beauty:3,eco:true,
+   d:'옥수수 같은 식물에서 얻은 플라스틱. 환경 부담이 적고 3D 프린터에 많이 쓰지만, 조금 비싸고 열에 약해요.',
+   lab:{water:'잠깐은 괜찮지만 오래 두면 약해져요.',drop:'괜찮아요.',heat:'따뜻한 차 정도에도 말랑해져요.',bend:'뚝 부러질 수 있어요.',melt:'녹여 다시 쓰거나, 특별한 시설에서 썩게(퇴비화) 할 수 있어요.',weigh:'가벼워요.'}}
+];
+const MAT = Object.fromEntries(MATS.map(m=>[m.id,m]));
+
+const LABS = [
+  {k:'water',n:'물에 담그기',i:'💧'},{k:'drop',n:'떨어뜨리기',i:'🔨'},{k:'heat',n:'뜨거운 냄비 대기',i:'🔥'},
+  {k:'bend',n:'구부리기',i:'💪'},{k:'melt',n:'녹여 보기',i:'♻️'},{k:'weigh',n:'무게 재기',i:'⚖️'}
+];
+
+/* ===== 가공 방법 ===== fit: 재료별 어울림 0(맞지 않음) 1(되긴 함) 2(알맞음), mech: 필요한 기계화 단계 */
+const PROCS = [
+  {id:'hand',cap:8,n:'톱질·끌·대패 (손 공구)',i:'🪚',mech:0,fit:{wood:2,plastic:1,metal:0,etc:0},d:'나무를 자르고 깎는 손 공구. 느리지만 정성껏.'},
+  {id:'file',cap:5,n:'쇠톱·줄질 (손 공구)',i:'🗡️',mech:0,fit:{metal:1,wood:0,plastic:1,etc:0},d:'금속을 손으로 자르고 갈아요. 아주 느려요.'},
+  {id:'castp',cap:12,n:'주조 (녹여 틀에 붓기)',i:'🫕',mech:0,fit:{cast:2,alu:2,iron:1,steel:1,stain:1},d:'금속을 녹여 틀(주형)에 부어 굳혀요.'},
+  {id:'mold',cap:15,n:'틀에 넣고 열·압력으로 굳히기',i:'🧇',mech:0,fit:{melamine:2,abs:1,pp:1,recyc:1,bio:1},d:'압축 성형. 열경화성 수지는 이렇게 한 번에 굳혀요.'},
+  {id:'thermo',cap:10,n:'열풍기로 데워 구부리기',i:'🔥',mech:0,fit:{abs:1,pp:1,recyc:1,bio:1},d:'열가소성 판을 데워 말랑할 때 구부려요(열성형).'},
+  {id:'kiln',cap:8,n:'빚어서 가마에 굽기',i:'🏺',mech:0,fit:{ceramic:2},d:'흙을 빚고 높은 온도에서 구워 단단하게.'},
+  {id:'power',cap:35,n:'전동 톱·전동 드릴',i:'🔌',mech:1,fit:{wood:2,plastic:1,metal:0,etc:0},d:'모터로 빠르게 자르고 구멍을 뚫어요. 보안경·장갑 필수!'},
+  {id:'lathe',cap:30,n:'선반으로 깎기',i:'🌀',mech:1,fit:{steel:2,stain:2,alu:2,iron:1,solid:2,glulam:1},d:'재료를 돌리면서 날로 깎아 둥근 축·팽이를 정밀하게.'},
+  {id:'press',cap:150,n:'프레스로 찍어 내기',i:'⬇️',mech:2,fit:{steel:2,stain:2,alu:2,iron:2},d:'금속판을 틀로 꾹 눌러 같은 모양을 빠르게 많이.'},
+  {id:'inject',cap:150,n:'사출 성형기',i:'🏭',mech:2,fit:{abs:2,pp:2,recyc:2,bio:1},d:'녹인 열가소성 플라스틱을 틀에 쏘아 넣어 같은 모양을 대량으로.'},
+  {id:'cnc',cap:60,n:'CNC 자동 가공기',i:'🤖',mech:3,fit:{wood:2,metal:2},d:'컴퓨터 설계대로 기계가 자동으로 깎아요.'},
+  {id:'print3d',cap:25,n:'3D 프린터',i:'🖨️',mech:3,needPrinter:true,fit:{bio:2,abs:2,recyc:1},d:'얇은 층을 한 겹씩 쌓아 맞춤 모양을 만들어요.'}
+];
+function procFit(p,m){ if(p.fit[m.id]!=null) return p.fit[m.id]; if(p.fit[m.cat]!=null) return p.fit[m.cat]; return 0; }
+
+/* ===== 붙이기(조립) ===== */
+const JOINS = [
+  {id:'nail',n:'못 박기',i:'🔨',fit:{wood:2,mdf:1}},
+  {id:'screw',n:'나사 조이기',i:'🪛',fit:{wood:2,metal:1,plastic:1,mdf:0}},
+  {id:'glue',n:'접착제',i:'🧴',fit:{wood:1,plastic:1,ceramic:2,etc:1,metal:0}},
+  {id:'joint',n:'끼워 맞춤 (짜맞춤·스냅핏)',i:'🧩',fit:{wood:2,plastic:2,etc:1,metal:0}},
+  {id:'bolt',n:'볼트·너트',i:'🔩',fit:{metal:2,wood:1,plastic:1}},
+  {id:'weld',n:'용접 (녹여 붙이기)',i:'⚡',fit:{steel:2,stain:2,iron:2,alu:1,cast:0,abs:1,pp:1,recyc:1}},
+  {id:'one',n:'한 덩어리로 만들기 (붙이지 않음)',i:'🟢',fit:{ceramic:2,melamine:2,cast:2,plastic:1}}
+];
+function joinFit(j,m){ if(j.fit[m.id]!=null) return j.fit[m.id]; if(j.fit[m.cat]!=null) return j.fit[m.cat]; return 1; }
+const JOIN_WHY = {
+  'screw:mdf':'MDF는 부스러기를 눌러 만든 판이라 나사가 잘 안 박히고 쉽게 빠져요.',
+  'nail:metal':'금속에는 못이 들어가지 않아요.',
+  'weld:cast':'주철은 탄소가 많아 용접하면 금이 가기 쉬워요.',
+  'weld:melamine':'열경화성 수지는 녹지 않아 용접(녹여 붙이기)할 수 없어요.',
+  'weld:wood':'나무는 녹지 않고 타 버려요!',
+  'glue:metal':'무거운 금속 부품은 접착제만으로는 떨어지기 쉬워요.'
+};
+
+/* ===== 주문 =====
+ need: 조건 성질들, qty: 개수, price: 하나 값(🪙), toy: 품질 검사 그림 종류 */
+const ORDERS = {
+ 1:[
+  {id:'rattle',who:'hedgehog',n:'아기 딸랑이',toy:'rattle',need:['lit','safe'],qty:5,price:30,
+   say:'축제 날 아기 손님들께 드릴 딸랑이 5개 부탁해요. 아기가 입에 넣고 떨어뜨려도 괜찮게요!'},
+  {id:'top',who:'mom',n:'할아버지께 드릴 팽이',toy:'top',need:['str','beauty'],qty:5,price:35,
+   say:'축제 날 마을 어르신들께 드릴 팽이 5개요. 오래오래 쓰시게 튼튼하고 무늬도 예뻤으면 좋겠어.'}
+ ],
+ 2:[
+  {id:'duck',who:'dog',n:'욕조 오리 배',toy:'duck',need:['wat','lit'],qty:6,price:25,
+   say:'축제 물놀이 체험장에 띄울 오리 배 6개요. 물에 계속 떠 있어야 해요, 멍!'},
+  {id:'booth',who:'dad',n:'안내 부스 지붕판',toy:'house',need:['wide','str'],qty:4,price:40,
+   say:'축제 안내 부스 지붕이랑 벽판 4장이 필요해. 넓은 판인데 휘면 안 된다!'}
+ ],
+ 3:[
+  {id:'axle',who:'toto',n:'퍼레이드 자전거 바퀴 축',toy:'axle',need:['str'],qty:30,price:8,
+   say:'축제 자전거 퍼레이드에 쓸 바퀴 축 30개! 아이들이 타도 휘지 않게 튼튼하게 부탁해!'},
+  {id:'chair',who:'gomgom',n:'관람석 놀이 의자',toy:'chair',need:['str','big'],qty:20,price:12,
+   say:'축제 공연 관람석에 놓을 큰 놀이 의자 20개야. 어른이 앉아도 튼튼하게!'}
+ ],
+ 4:[
+  {id:'block',who:'hedgehog',n:'축제 기념 블록',toy:'block',need:['cheap','safe','lit'],qty:100,price:3,
+   say:'축제 기념품 블록 100개요! 값은 싸게, 아이들 손에 안전하게. 이틀 안에 꼭이요!'},
+  {id:'cup',who:'nyang',n:'축제 물병·컵',toy:'cup',need:['wat','lit','cheap'],qty:100,price:3,
+   say:'축제 물 나눔 부스 컵 100개! 가볍고 물에 강하게, 냥!'}
+ ],
+ 5:[
+  {id:'pot',who:'mom',n:'먹거리 부스 냄비 손잡이',toy:'pot',need:['heat','safe'],qty:40,price:8,
+   say:'축제 먹거리 부스 냄비 손잡이 40개가 필요해. 뜨거운 불 앞에서 계속 쓸 거야.'},
+  {id:'wind',who:'dog',n:'야외 바람개비',toy:'pinwheel',need:['outdoor','lit'],qty:40,price:8,
+   say:'축제 길가에 꽂을 바람개비 40개요. 비 오고 햇빛 쨍쨍해도 버텨야 해요!'}
+ ],
+ 6:[
+  {id:'pot2',who:'turtle',n:'재활용 화분',toy:'planter',need:['eco','wat'],qty:40,price:6,
+   say:'축제 \'초록 장터\'에서 팔 화분 40개를 부탁해요. 버려지는 재료를 살리면 더 좋겠어요.'},
+  {id:'sand',who:'dad',n:'모래놀이 세트',toy:'bucket',need:['outdoor','eco','safe'],qty:40,price:6,
+   say:'축제 모래놀이터에 둘 삽·양동이 40세트! 친환경이면 더 좋겠다.'}
+ ],
+ 7:[
+  {id:'fest',who:'hedgehog',n:'축제 기념품 + 맞춤 선물',toy:'gift',need:['safe','lit'],qty:100,price:3,custom:true,
+   say:'드디어 축제 날! 기념품 100개, 그리고 어르신들 손에 꼭 맞는 맞춤 컵 손잡이도 부탁해요.'}
+ ]
+};
+const NEED_NAME = {str:'튼튼하게',wat:'물에 강하게',lit:'가볍게',heat:'열에 강하게',safe:'아이에게 안전하게',beauty:'무늬·느낌 예쁘게',
+  wide:'넓은 판, 안 휘게',big:'크고 튼튼하게',cheap:'싸게',outdoor:'비·햇빛에 강하게',eco:'친환경으로'};
+
+/* 조건 점수(0~5) */
+function needScore(k,m){
+  switch(k){
+    case 'str': return m.brittle? Math.min(m.str,2) : (m.soft? 1 : m.str);
+    case 'wat': return m.wat;
+    case 'lit': return m.lit;
+    case 'heat': return m.heat;
+    case 'safe': return m.brittle? 1 : m.safe;
+    case 'beauty': return m.beauty;
+    case 'wide': return m.wide? 5 : (m.id==='mdf'?3:(m.cat==='wood'?2:(m.id==='abs'||m.id==='pp'?2:2)));
+    case 'big': return m.big? 5 : (m.cat==='wood'? 2 : (m.cat==='metal'? 3 : 2));
+    case 'cheap': return Math.max(1, 6-Math.ceil(m.cost/2));
+    case 'outdoor': return Math.min(m.wat, m.id==='bio'?2:5);
+    case 'eco': return m.eco? 5 : (m.rec>=5? 4 : m.rec);
+  }
+  return 3;
+}
+/* 재료가 조건에 안 맞을 때 생기는 '실제 같은' 문제 (다음 날 아침 소식) */
+function materialTrouble(order,m){
+  const n = order.need, out=[];
+  if((n.includes('wat')||n.includes('outdoor')) && m.wat<=2){
+    if(m.cat==='wood') out.push({t:`${order.n}이(가) 물을 먹고 퉁퉁 불어 결을 따라 갈라졌어요!`,why:`${m.n}은(는) 물을 빨아들이는 목재라 물에 약해요. 물에 닿는 물건은 플라스틱(PP·ABS)이나 스테인리스강처럼 물에 강한 재료가 알맞아요.`});
+    else out.push({t:`${order.n}에 빨간 녹이 슬었어요!`,why:`${m.n}은(는) 철이 많아 물과 공기를 만나면 녹이 슬어요. 크롬을 넣은 스테인리스강이나 녹에 강한 알루미늄, 또는 칠(도장)이 필요해요.`});
+  }
+  if(m.brittle && (n.includes('safe')||n.includes('str'))) out.push({t:`아이가 ${order.n}을(를) 떨어뜨렸는데 쨍그랑 깨졌어요!`,why:`${m.n}은(는) 단단하지만 충격에 깨지는 성질(취성)이 있어요. 떨어뜨릴 수 있는 물건에는 맞지 않아요.`});
+  if(m.soft && n.includes('str')) out.push({t:`${order.n}이(가) 하루 만에 휘어 버렸어요!`,why:`순철은 무르고 잘 늘어나요. 튼튼해야 하는 부품은 철에 탄소를 넣은 강철이 알맞아요.`});
+  if(n.includes('heat') && m.kind==='thermo') out.push({t:`뜨거운 냄비에 ${order.n}이(가) 말랑해지며 녹았어요!`,why:`${m.n}은(는) 열가소성이라 열을 받으면 다시 말랑해져요. 냄비 손잡이는 한 번 굳으면 녹지 않는 열경화성 수지가 알맞아요.`});
+  if(n.includes('heat') && m.cat==='wood') out.push({t:`${order.n}이(가) 불길에 그을렸어요.`,why:`나무는 열에 타요. 불 가까이 쓰는 손잡이는 열경화성 수지가 알맞아요.`});
+  if(n.includes('lit') && m.lit<=1) out.push({t:`${order.n}이(가) 너무 무거워서 아이들이 못 들어요!`,why:`${m.n}은(는) 아주 무거운 재료예요. 가벼워야 하면 플라스틱이나 알루미늄을 생각해 봐요.`});
+  if(n.includes('wide') && m.cat==='wood' && !m.wide && m.id!=='mdf') out.push({t:`넓은 ${order.n}이(가) 습한 밤 사이 휘어 버렸어요.`,why:`넓은 판은 얇은 판을 결 방향이 엇갈리게 붙인 합판이 잘 안 휘어요.`});
+  if(m.id==='mdf' && (n.includes('wat')||n.includes('outdoor'))) out.push({t:`MDF가 비를 맞고 부스러졌어요!`,why:`MDF는 부스러기를 눌러 굳힌 판이라 물에 아주 약해요.`});
+  if(n.includes('eco') && !m.eco && m.rec<=2) out.push({t:`'초록 장터' 손님들이 "이건 재활용이 안 되잖아요?" 하고 돌아갔어요.`,why:`${m.n}은(는) 재활용이 어려워요. 재활용 플라스틱이나 바이오 플라스틱, 알루미늄처럼 다시 쓰기 쉬운 재료가 친환경이에요.`});
+  return out;
+}
+
+/* ===== 저녁 사건 =====
+ eff: 수치 변화, m: 살림(🪙), set: 상태 바꾸기, key: 반 통계용 갈림길 기록, bond: 할머니 유대
+ need: 고를 수 있는 조건 (함수) */
+const MAIN_EVENTS = {
+ 1:{id:'d1fox',who:'fox_wink',title:'여우의 싼 플라스틱',scene:'door',
+   text:['안녕, 새 공방장님~ 반짝반짝 싼 플라스틱 한 자루 어때? 원래 값의 절반!','무슨 플라스틱이냐고? 음… 그건 중요하지 않아~ 싸니까!'],
+   choices:[
+    {t:'싸니까 한 자루 살게요',eff:{t:-3,e:-4},m:-20,set:{cheapPlastic:true},key:['d1','buy'],reply:'여우: 현명한 선택이야~ (기가콩은 무슨 플라스틱인지 몰라 조금 불안해요.)'},
+    {t:'무슨 플라스틱인지 표시가 없으면 안 살래요',eff:{q:3,t:3},key:['d1','refuse'],reply:'여우: 쳇, 깐깐하네. 다음엔 꼭 사 가!',owl:'좋은 질문이에요. 플라스틱은 열가소성인지 열경화성인지에 따라 쓰임이 완전히 달라요. 재료 표시를 꼭 확인해요.'},
+    {t:'조금만 사서 재료 실험실에서 시험해 볼게요',eff:{q:2},m:-5,set:{testFirst:true},key:['d1','test'],reply:'여우: 시험까지? 흠, 공방장답네.',owl:'재료를 쓰기 전에 성질을 시험하는 건 진짜 공장에서도 하는 일이에요(품질 관리의 시작).'}
+   ]},
+ 2:{id:'d2safe',who:'gomgom',title:'곰곰이 손을 다칠 뻔',scene:'work',
+   text:['아야! …휴, 끌이 미끄러져서 손가락 바로 옆을 스쳤어.','장갑도 보안경도 없이 하니까 좀 무섭다…'],
+   choices:[
+    {t:'살림을 써서 안전 장비(보안경·장갑·귀마개)를 사요',eff:{s:12,t:2},m:-40,set:{gear:true},key:['d2','gear'],reply:'거북이 상담사: 잘했어요. 안전 장비는 사고가 나기 전에 갖추는 거예요.'},
+    {t:'돈이 없으니 작업 규칙만 정해요 (공구는 몸 바깥쪽으로!)',eff:{s:5},key:['d2','rule'],reply:'곰곰: 규칙을 벽에 붙여 둘게!',owl:'안전 수칙도 중요해요. 하지만 보안경·장갑 같은 보호구가 함께 있어야 더 안전해요.'},
+    {t:'괜찮아, 조심만 하면 돼! 오늘 주문이 급해',eff:{p:4,s:-8},key:['d2','none'],reply:'곰곰: …응, 알았어.',set:{riskTalk:true}}
+   ]},
+ 3:{id:'d3machine',who:'fox_wink',title:'주문 폭주! 밤샘이냐, 기계냐',scene:'door',
+   text:['소문 들었어~ 주문이 밀려서 큰일이라며?','이 전동 톱·전동 드릴·선반 세트면 일이 몇 배는 빨라져. 단돈 120🪙!'],
+   choices:[
+    {t:'전동 공구 세트를 들여요 (기계화)',eff:{p:15,q:3,e:-3},m:-120,set:{mech:1},need:s=>s.st.m>=120,key:['d3','machine'],reply:'윙— 공방에 처음으로 모터 소리가 울렸어요!',owl:'손 공구에서 동력 공구로! 이것이 기계화예요. 빨라지지만 소음·전기·안전 문제가 함께 와요.'},
+    {t:'기계 없이 친구들과 밤새워 손으로 만들어요',eff:{q:5,p:-3,s:-6,t:3},set:{allNight:true},key:['d3','night'],reply:'토토: 하아암… 그래도 우리 손으로 해냈다!',owl:'손으로 만들면 하나하나 정성이 들지만, 오래 일하면 피로 때문에 사고 위험이 커져요.'},
+    {t:'손님께 사정을 말하고 주문을 줄여요',eff:{t:-4,s:3},key:['d3','reduce'],reply:'토토: 좀 아쉽지만… 무리하지 않는 것도 공방장의 일이지!'}
+   ]},
+ 4:{id:'d4mass',who:'raccoon',title:'너구리의 대량 생산 제안',scene:'door',
+   text:['어이, 공방장. 블록 100개를 손으로? 하하, 축제 끝나고 받겠구먼.','내가 컨베이어 벨트랑 사출 성형기를 빌려주지. 대신 나중에 이 공방 이야기를 좀 하자고.'],
+   choices:[
+    {t:'컨베이어와 사출 성형기를 들여요 (자동화·대량 생산)',eff:{p:20,e:-6,t:-2},m:80,set:{mech:2,raccoonDebt:true},key:['d4','mass'],reply:'철컹철컹— 같은 블록이 줄지어 쏟아져 나와요!',owl:'같은 물건을 틀로 빠르게 많이 만드는 것이 대량 생산이에요. 대신 처음 기계·틀 값이 많이 들고 에너지도 많이 써요.'},
+    {t:'기계는 사양! 친구들과 분업만 해요',eff:{p:8,t:3},set:{division:true},key:['d4','division'],reply:'토토: 자르기, 조립, 검사! 나눠서 하니 훨씬 빠르다!',owl:'일을 나누어 각자 한 가지를 맡는 것이 분업이에요. 기계 없이도 생산성이 올라가요.'},
+    {t:'할머니께 여쭤봐요',eff:{t:2},bond:1,key:['d4','ask'],reply:'할머니(전화): "많이 만드는 것도 좋지만, 누가 쓰는지 잊지 마렴." 기가콩은 친구들과 나눠서 해 보기로 했어요.',set:{division:true}}
+   ]},
+ 5:{id:'d5defect',who:'nyang_worry',title:'불량을 숨길까?',scene:'work',
+   text:['큰일이야, 냥… 어제 만든 것 중에 금이 간 게 섞여 있어.','축제는 이틀 남았는데, 다 다시 만들면 시간이 모자라.'],
+   choices:[
+    {t:'솔직하게 알리고 불량품을 모두 다시 만들어요',eff:{q:10,t:8,p:-8},m:-40,key:['d5','recall'],reply:'고슴도치: 솔직하게 말해 줘서 오히려 더 믿음이 가요.',owl:'불량을 찾아 고치고 원인을 막는 것이 품질 관리예요. 숨기면 나중에 더 큰 문제가 돼요.'},
+    {t:'티 안 나는 건 그냥 섞어서 보내요',eff:{p:6,q:-6},set:{hidDefect:true},key:['d5','hide'],reply:'냥냥: …정말 괜찮을까?'},
+    {t:'검사 단계를 하나 더 만들고, 원인(공정)을 고쳐요',eff:{q:8,p:-3},m:-15,set:{qcStep:true},key:['d5','fix'],reply:'냥냥: 원인이 건조 시간이었어! 이제 안 생길 거야.',owl:'불량품을 골라내는 것(검사)과 불량이 안 생기게 공정을 고치는 것, 둘 다 품질 관리예요.'}
+   ]},
+ 6:{id:'d6env',who:'dog',title:'톱밥·플라스틱 조각·소음 민원',scene:'door',
+   text:['멍! 공방장님, 밤마다 기계 소리가 너무 커요.','그리고 뒷마당에 톱밥이랑 플라스틱 조각이 산더미예요…'],
+   choices:[
+    {t:'분쇄기를 사서 플라스틱 조각을 녹여 재활용해요',eff:{e:15,t:5},m:-70,set:{recycleSys:true},need:s=>s.st.m>=70,key:['d6','recycle'],reply:'남은 열가소성 조각이 다시 재료가 됐어요!',owl:'열가소성 플라스틱은 녹여 다시 쓸 수 있지만, 열경화성은 다시 녹지 않아 재활용이 어려워요. 재료를 고를 때부터 버릴 때를 생각해요.'},
+    {t:'방음벽을 세우고 밤에는 기계를 멈춰요',eff:{e:6,t:6,p:-6},m:-30,set:{quiet:true},key:['d6','quiet'],reply:'강아지 이웃: 이제 잠 좀 자겠어요, 멍!'},
+    {t:'축제 끝나고 치울게요',eff:{e:-10,t:-8,p:3},key:['d6','later'],reply:'강아지 이웃: …멍.'}
+   ]},
+ 7:{id:'d7final',who:'raccoon',title:'너구리의 마지막 제안',scene:'door',
+   text:['축제 잘 끝났네, 공방장. 이제 진짜 이야기를 하지.','이 공방 땅을 팔면 저 언덕에 최신 공장을 지어 주겠네. 아니면 내 투자를 받든지.'],
+   choices:[
+    {t:'땅을 팔고 큰 공장으로 옮겨요',key:['d7','sell'],set:{final:'sell'},reply:'너구리: 좋아, 계약이지! (기가콩은 텅 빈 공방을 오래 바라봤어요.)'},
+    {t:'투자를 받아 이 자리에서 공장을 키워요',key:['d7','invest'],set:{final:'invest'},reply:'너구리: 공방장 배짱이 마음에 드는군.'},
+    {t:'마을 사람들과 함께 꾸리는 협동 공방으로 바꿔요',key:['d7','coop'],set:{final:'coop'},reply:'고슴도치·강아지 이웃: 우리도 함께할게요!'},
+    {t:'할머니와 함께 손기술 공방을 지켜요',key:['d7','grandma'],set:{final:'grandma'},bond:1,reply:'할머니: 우리 기가콩, 많이 컸구나.'}
+   ]}
+};
+
+/* 날마다 하나씩 뽑는 작은 사건 */
+const SMALL_EVENTS = {
+ 1:[
+  {id:'s1a',who:'grandma',text:['기가콩아, 공방 잘 되니? 재료는 손으로 만져 보고 두드려 보면 성질을 알 수 있단다.'],
+   choices:[{t:'할머니께 재료 고르는 법을 더 배워요',eff:{q:3},bond:1,reply:'할머니: 나무는 결을 보고, 쇠는 소리를 듣는 거야.'},{t:'괜찮아요, 제가 알아서 할게요!',eff:{p:2},reply:'할머니: 허허, 그래 우리 공방장.'}]},
+  {id:'s1b',who:'toto',text:['기가콩! 내가 공방 아르바이트 해도 돼? 뭐든 빨리 할 수 있어!'],
+   choices:[{t:'좋아! 같이 하자',eff:{p:4},m:-10,set:{toto:true},reply:'토토: 야호!'},{t:'아직은 혼자 해 볼게',eff:{q:1},reply:'토토: 그럼 필요할 때 불러!'}]}
+ ],
+ 2:[
+  {id:'s2a',who:'owl',text:['가공 방법을 고를 때는 재료부터 생각해야 해요. 나무와 쇠를 같은 톱으로 자를 순 없지요.'],
+   choices:[{t:'재료별 가공법을 공책에 정리해요',eff:{q:3},reply:'부엉이 선생님: 훌륭해요!'},{t:'해 보면서 익힐게요',eff:{p:2},reply:'부엉이 선생님: 실수도 공부랍니다.'}]},
+  {id:'s2b',who:'hedgehog',text:['어제 산 물건 마음에 들었어요! 다음 주문도 공방에 맡길게요.'],
+   choices:[{t:'감사 쪽지를 같이 넣어 드려요',eff:{t:4},reply:'고슴도치: 어머, 정성이네요.'},{t:'값을 조금 올려도 될까요?',eff:{t:-2},m:20,reply:'고슴도치: 음… 이번만이에요.'}]}
+ ],
+ 3:[
+  {id:'s3a',who:'turtle',text:['기계를 쓰면 손이 끼이거나 파편이 튈 수 있어요. 기계 사용 수칙을 붙여 두면 좋아요.'],
+   choices:[{t:'기계 안전 수칙을 붙이고 교육해요',eff:{s:6,p:-2},set:{safetyRules:true},reply:'거북이 상담사: 안전 교육도 공방장의 일이에요.'},{t:'다들 알아서 잘 하겠죠',eff:{s:-4},reply:'거북이 상담사: …조심하세요.'}]},
+  {id:'s3b',who:'mom',text:['기가콩, 너무 무리하지 마. 밥은 먹고 하니?'],
+   choices:[{t:'친구들과 다 같이 쉬면서 밥 먹어요',eff:{s:4,p:-2,t:2},reply:'엄마: 그래야 오래 하지.'},{t:'할 일이 많아서요!',eff:{p:3,s:-3},reply:'엄마: 그래도 꼭 먹어.'}]}
+ ],
+ 4:[
+  {id:'s4c',who:'toto_worry',text:['컨베이어가 너무 빨라서 조립이 자꾸 밀려! 속도를 늦출까?'],
+   choices:[{t:'공정 속도를 맞추고 쉬는 시간을 정해요',eff:{s:4,q:3,p:-3},reply:'토토: 휴, 이제 따라갈 수 있어!',owl:'공정마다 걸리는 시간을 고르게 맞추는 것(공정 균형)이 대량 생산에서 아주 중요해요.'},{t:'조금만 더 힘내서 빨리 해 보자!',eff:{p:5,s:-5,q:-2},reply:'토토: 으아아… 손이 안 따라가!'}]},
+  {id:'s4b',who:'owl',text:['똑같은 물건을 많이 만들려면 크기와 모양을 정해 두는 \'표준화\'가 필요해요.'],
+   choices:[{t:'블록 크기를 하나로 정하고 틀을 만들어요',eff:{q:4,p:4},reply:'부엉이 선생님: 그게 표준화예요!'},{t:'조금씩 달라도 개성이죠',eff:{q:-2},reply:'부엉이 선생님: 손으로 만들 땐 그것도 매력이지만, 대량 생산에선 맞지 않아요.'}]}
+ ],
+ 5:[
+  {id:'s5a',who:'hedgehog',text:['손님이 물건 모서리가 날카롭다고 하네요…'],
+   choices:[{t:'모든 모서리를 사포로 둥글게 다듬어요',eff:{q:5,s:3,p:-3},reply:'고슴도치: 이제 안심이에요.'},{t:'다음부터 조심할게요',eff:{t:-3},reply:'고슴도치: 그래요…'}]},
+  {id:'s5b',who:'owl',text:['품질 검사에는 눈으로 보기, 크기 재기, 떨어뜨려 보기 같은 방법이 있어요.'],
+   choices:[{t:'검사 기준표를 만들어요',eff:{q:5},reply:'부엉이 선생님: 기준이 있어야 누구나 같은 검사를 해요.'},{t:'눈으로만 빨리 볼게요',eff:{p:3,q:-2},reply:'부엉이 선생님: 빠르지만 놓칠 수 있어요.'}]}
+ ],
+ 6:[
+  {id:'s6a',who:'turtle',text:['재활용 재료는 조금 비싸요. 그래도 초록 장터 손님들은 좋아할 거예요.'],
+   choices:[{t:'재활용 재료를 쓰고 그 이야기를 포장지에 적어요',eff:{e:6,t:4},m:-20,reply:'거북이: 물건에 이야기가 담겼네요.'},{t:'값이 싼 새 재료를 써요',eff:{e:-4},m:15,reply:'거북이: 음, 그것도 선택이지요.'}]},
+  {id:'s6b',who:'nyang',text:['기계를 밤새 켜 두니 전기 요금이 엄청 나왔어, 냥!'],
+   choices:[{t:'안 쓰는 기계는 끄고 일하는 시간을 정해요',eff:{e:5},m:10,reply:'냥냥: 에너지도 아끼고 돈도 아끼고!'},{t:'생산이 더 중요해!',eff:{p:3,e:-5},m:-15,reply:'냥냥: 냥…'}]}
+ ]
+};
+
+/* 7일째 아침: 스마트 공장 제안 */
+const SMART_OFFER = {who:'fox_wink',title:'스마트 공장의 유혹',
+  text:['마지막 날이네~ 최신 기계 구경 좀 해 봐.','불량을 자동으로 찾는 센서·로봇 팔, 그리고 맞춤 모양을 뽑는 3D 프린터!'],
+  choices:[
+   {t:'센서·로봇 팔과 3D 프린터를 모두 들여요 (스마트 공장)',eff:{q:8,p:10,e:-3},m:-150,set:{mech:3,printer:true},need:s=>s.mech>=2&&s.st.m>=150,needTxt:'(대량 생산 설비 + 150🪙 필요)',key:['d7s','smart'],reply:'삐빅— 화면에 불량률 그래프가 떠요!',owl:'센서와 데이터로 공정을 스스로 살피고 고치는 공장이 스마트 공장이에요. 사람은 데이터를 보고 판단하는 일을 해요.'},
+   {t:'3D 프린터만 들여요 (맞춤 생산)',eff:{q:4},m:-60,set:{printer:true},need:s=>s.st.m>=60,needTxt:'(60🪙 필요)',key:['d7s','printer'],reply:'층층이 쌓아 올리는 프린터 소리가 신기해요!',owl:'3D 프린터는 틀 없이 한 개씩 다른 모양을 만들 수 있어 맞춤 생산에 좋아요.'},
+   {t:'지금 공방 그대로 축제를 준비해요',eff:{t:2},key:['d7s','none'],reply:'여우: 아쉽네~ 다음에 또 올게.'}
+  ]};
+
+/* ===== 엔딩 ===== */
+const ENDINGS = [
+ {id:'accident',n:'작업장 사고로 문 닫음',i:'🚑',bad:true,face:'kong_shock',
+  t:'기계가 돌아가는 공방에서 큰 사고가 났어요. 다행히 크게 다친 친구는 없었지만, 공방은 문을 닫고 안전 점검을 받아야 했어요.',
+  lesson:'빨리 만드는 것보다 먼저 지켜야 할 것은 일하는 사람의 안전이에요.'},
+ {id:'defect',n:'불량 사건으로 문 닫음',i:'📉',bad:true,face:'kong_shock',
+  t:'축제에서 물건들이 깨지고 고장 나 손님들이 몰려왔어요. 숨겼던 불량이 드러나 마을의 믿음을 잃었어요.',
+  lesson:'품질 관리는 검사로 끝나지 않아요. 문제를 솔직히 알리고 원인을 고쳐야 믿음이 지켜져요.'},
+ {id:'sold',n:'땅을 팔고 떠난 공방',i:'🏚️',face:'kong_think',
+  t:'공방 땅은 팔렸고 언덕 위에 큰 공장이 섰어요. 기가콩은 공장장이 되었지만, 가끔 텅 빈 공방 자리를 찾아가요.',
+  lesson:'공장은 크고 빠르지만, 지역과 사람의 이야기도 제조의 일부예요.'},
+ {id:'hidden',n:'할머니와 다시 시작',i:'💝',hidden:true,face:'kong_joy',
+  t:'허리가 나은 할머니가 공방 문을 열고 들어왔어요. "기가콩, 이제 같이 하자." 손기술과 새 기술이 함께하는 공방이 다시 시작돼요.',
+  lesson:'전통 손기술과 새 기술은 서로 밀어내는 것이 아니라 함께 갈 수 있어요.'},
+ {id:'master',n:'명장의 수제 공방',i:'🏅',face:'kong_thumb',
+  t:'기계 없이 끝까지 손으로 만든 물건들이 축제의 화제가 됐어요. 기가콩은 "콩콩 공방 명장"이라는 별명을 얻었어요.',
+  lesson:'수공업은 느리지만 하나하나 정성과 개성이 담겨요. 지금도 명장의 손기술은 귀하게 여겨져요.'},
+ {id:'smart',n:'콩콩 스마트 공장',i:'🤖',face:'kong_joy',
+  t:'센서가 불량을 찾고 로봇 팔이 일하는 공장! 친구들은 데이터를 보며 기계를 돌봐요. 콩콩 공방은 마을 최초의 스마트 공장이 됐어요.',
+  lesson:'스마트 공장은 센서·데이터·자동화로 품질과 생산성을 함께 높여요. 사람은 판단하고 관리하는 일을 맡아요.'},
+ {id:'custom',n:'3D 프린터 맞춤 공방',i:'🖨️',face:'kong_thumb',
+  t:'"내 손에 꼭 맞는 컵 손잡이!" 어르신들이 줄을 섰어요. 콩콩 공방은 한 사람 한 사람에게 맞춘 물건을 만드는 맞춤 공방이 됐어요.',
+  lesson:'3D 프린터는 틀 없이 하나씩 다른 모양을 만들어 소량 맞춤 생산을 가능하게 해요.'},
+ {id:'green',n:'초록 재활용 공방',i:'🌿',face:'kong_joy',
+  t:'버려지던 플라스틱 조각이 화분과 장난감으로 다시 태어났어요. 콩콩 공방은 "초록 공방"으로 이웃 마을까지 소문이 났어요.',
+  lesson:'재료를 고를 때부터 버리고 다시 쓰는 것까지 생각하는 것이 친환경 제조예요.'},
+ {id:'coop',n:'마을 협동 공방',i:'🤝',face:'kong_joy',
+  t:'고슴도치, 강아지 이웃, 친구들이 모두 조합원이 됐어요. 마을이 함께 만들고 함께 나누는 공방이 됐어요.',
+  lesson:'제조는 물건만 만드는 게 아니라 일자리와 마을의 삶을 함께 만들어요.'},
+ {id:'safe',n:'안전 모범 공방',i:'⛑️',face:'kong_thumb',
+  t:'7일 동안 단 한 번의 사고도 없었어요! 거북이 상담사가 "안전 모범 공방" 현판을 달아 주었어요.',
+  lesson:'안전 장비와 안전 수칙, 적당한 휴식이 있어야 오래 일할 수 있어요.'},
+ {id:'mass',n:'대량 생산 대박 공장',i:'💰',face:'kong_think',
+  t:'물건은 산더미처럼 팔리고 살림은 넉넉해졌어요. 그런데 뒷마당엔 쓰레기가, 이웃들 얼굴엔 걱정이 쌓였어요.',
+  lesson:'대량 생산은 값을 낮추고 많은 사람에게 물건을 주지만, 환경과 이웃에 미치는 영향도 함께 생각해야 해요.'},
+ {id:'hero',n:'축제의 영웅',i:'🎉',face:'kong_joy',
+  t:'약속한 물건을 모두 제때 납품했어요! 축제는 대성공, 기가콩은 마을 축제의 영웅이 됐어요.',
+  lesson:'좋은 재료를 고르고 알맞은 방법으로 가공하는 것, 그리고 약속을 지키는 것이 제조의 기본이에요.'},
+ {id:'quiet',n:'조용한 공방',i:'🕯️',face:'kong_think',
+  t:'축제는 무난하게 지나갔어요. 크게 잘된 것도 망한 것도 없이, 공방은 조용히 내일을 준비해요. 다음엔 어떤 공방을 만들어 볼까?',
+  lesson:'어떤 선택을 하느냐에 따라 공방의 미래가 달라져요. 다시 해서 다른 길을 찾아보세요.'}
+];
+const END = Object.fromEntries(ENDINGS.map(e=>[e.id,e]));
+
+function decideEnding(S){
+  const st=S.st, f=S.flags, fin=f.final;
+  if((f.accidents||0)>=2 || st.s<15) return 'accident';
+  if((f.hidDefect && st.q<45) || st.t<10) return 'defect';
+  if(fin==='sell') return 'sold';
+  if(fin==='grandma' && (f.bond||0)>=3 && S.mech<=1 && st.t>=55 && st.q>=55) return 'hidden';
+  if(S.mech===0 && st.q>=65 && fin!=='invest') return 'master';
+  if(S.mech>=3 && st.q>=60 && st.p>=60 && fin!=='coop') return 'smart';
+  if(f.printer && f.customDone && st.q>=55 && fin!=='coop') return 'custom';
+  if(st.e>=78) return 'green';
+  if(fin==='coop' && st.t>=60) return 'coop';
+  if(st.s>=72 && !(f.accidents)) return 'safe';
+  if(st.p>=70 && (st.e<45 || st.t<45)) return 'mass';
+  if(f.delivered>=5 && st.t>=55) return 'hero';
+  return 'quiet';
+}
+
+/* 반 통계용 갈림길 */
+const KEYS = {
+ d1:{n:'1일 · 여우의 싼 플라스틱',o:{buy:'샀다',refuse:'안 샀다',test:'시험해 봤다'}},
+ d2:{n:'2일 · 안전 장비',o:{gear:'장비 구입',rule:'규칙만',none:'그냥 함'}},
+ d3:{n:'3일 · 주문 폭주',o:{machine:'전동 공구',night:'밤샘 수작업',reduce:'주문 줄이기'}},
+ d4:{n:'4일 · 대량 생산',o:{mass:'컨베이어·사출',division:'분업만',ask:'할머니께 여쭘'}},
+ d5:{n:'5일 · 불량',o:{recall:'솔직히 다시 만듦',hide:'숨김',fix:'원인 고침'}},
+ d6:{n:'6일 · 환경 민원',o:{recycle:'재활용 설비',quiet:'방음·야간 멈춤',later:'나중에'}},
+ d7s:{n:'7일 · 스마트 설비',o:{smart:'스마트 공장',printer:'3D 프린터만',none:'그대로'}},
+ d7:{n:'7일 · 마지막 선택',o:{sell:'땅 팔기',invest:'투자 받기',coop:'협동 공방',grandma:'할머니와 함께'}}
+};
+
+/* 4일차 분업 */
+const STATIONS = [{k:'cut',n:'자르기·찍기',i:'✂️',best:'gomgom'},{k:'asm',n:'조립',i:'🧩',best:'toto'},{k:'qc',n:'검사·포장',i:'🔍',best:'nyang'}];
+const WORKERS = [{k:'toto',d:'손이 아주 빨라요'},{k:'gomgom',d:'힘이 세지만 조금 덜렁대요'},{k:'nyang',d:'꼼꼼하고 눈이 밝아요'}];
+
+/* 꾸미기 상점 (⭐ 별조각) */
+const SHOP = [
+ {id:'plant',n:'창가 화분',i:'🪴',c:6},{id:'clock',n:'뻐꾸기 시계',i:'🕰️',c:8},{id:'photo',n:'할머니 사진 액자',i:'🖼️',c:8},
+ {id:'curtain',n:'꽃무늬 커튼',i:'🌸',c:10},{id:'rug',n:'빨간 카펫',i:'🟥',c:10},{id:'flag',n:'축제 깃발 줄',i:'🎏',c:12},
+ {id:'lights',n:'반짝 전구 줄',i:'💡',c:14},{id:'bear',n:'곰인형 진열장',i:'🧸',c:14},{id:'fish',n:'어항',i:'🐟',c:16},
+ {id:'cat',n:'공방 고양이',i:'🐈',c:20}
+];
+const STAR = {day:3,newEnd:10,newDex:1,labDone:2,qcPerfect:1};
+
+/* ===== 인물 이야기 줄기 · 밤 전화 · 공방 일기 · 복선 ===== */
+
+/* 곰곰 이야기: 4일 저녁(고정) → 5일 밤 → 6일 저녁 → 축제 */
+const GOMGOM_D4 = {who:'gomgom',title:'곰곰의 고민',place:'shop',
+  text:['기가콩… 나 할 말이 있어.','요즘 기계가 자르고, 기계가 찍고… 나는 옆에서 보고만 있어. 나 이제 필요 없는 거 아닐까?'],
+  textHand:['기가콩… 나 할 말이 있어.','오늘 블록을 100개나 손으로 만들다 보니 손목이 너무 아파. 이렇게 계속할 수 있을까?'],
+  choices:[
+   {t:'곰곰이에게 기계 관리·점검을 맡길게',eff:{q:4,t:3,s:2},set:{friendsKept:true,gomgomRole:'machine'},reply:'곰곰: 기계를 돌보는 사람도 필요하구나! 내가 기름칠이랑 점검 다 할게!',owl:'자동화가 되면 단순 반복 일은 줄지만, 기계를 관리·점검하고 프로그램하는 새로운 일이 생겨요.'},
+   {t:'곰곰이만 할 수 있는 손 마무리 작업을 맡길게',eff:{q:6,p:-2,t:2},set:{friendsKept:true,gomgomRole:'hand'},reply:'곰곰: 사포질이랑 칠은 내가 최고지! 기계가 못 하는 건 내가 할게.',owl:'기계로 만든 물건도 마지막 다듬기·칠하기는 사람 손이 필요한 경우가 많아요.'},
+   {t:'당분간 쉬어도 괜찮아… 지금은 일이 별로 없어',eff:{p:3,t:-4},set:{friendsLeft:true},reply:'곰곰: …응. 알았어. (곰곰이 작업복을 벗어 의자에 걸어 두고 나갔어요.)'}
+  ]};
+const GOMGOM_D6_LEFT = {who:'gomgom',title:'다시 찾아온 곰곰',place:'shop',
+  text:['기가콩, 나 너구리네 공장에 면접 보러 갔었어.','거기선 하루 종일 버튼 하나만 누르래. 이름 대신 번호로 부르고… 공방이 그리웠어.'],
+  choices:[
+   {t:'곰곰아, 다시 같이 하자! (일당 다시 드림)',eff:{t:5,q:3},m:-30,set:{friendsLeft:false,friendsKept:true,gomgomRole:'back'},reply:'곰곰: 정말? 고마워, 기가콩! 이번엔 내가 기계 점검도 배울게.',owl:'기술이 바뀌면 일하는 사람도 새 기술을 배우는 기회(재교육)가 필요해요.'},
+   {t:'미안해, 지금은 기계로 충분해',eff:{p:2,t:-5},reply:'곰곰: …그래. 축제 때 놀러 올게.'}
+  ]};
+const GOMGOM_D6_KEPT = {who:'gomgom',title:'곰곰의 발명',place:'shop',
+  text:['기가콩! 이것 좀 봐!','부품을 끼우기만 하면 구멍 자리가 딱 맞게 잡히는 틀을 만들었어. 이름은… 곰곰 지그!'],
+  choices:[
+   {t:'대단해! 모두 이 지그를 쓰자',eff:{q:5,p:5,t:2},set:{jig:true},reply:'곰곰: 헤헤, 기계 옆에서 일하다 보니 생각났어!',owl:'지그(jig)는 부품을 정확한 자리에 고정해 주는 도구예요. 누가 만들어도 같은 품질이 나오게 도와줘요(표준화).'},
+   {t:'좋은데, 축제 끝나고 천천히 써 보자',eff:{q:1},reply:'곰곰: 그래! 그때 꼭 써 보자.'}
+  ]};
+
+/* 할머니 밤 전화 (1~6일) */
+const GRANDMA_CALL = {
+ 1:{lines:s=>['따르릉… 기가콩이니? 첫날 어땠니?'],
+    ask:{q:'할머니께 뭐라고 할까?',opts:[
+      {t:'실수한 것도 솔직히 말씀드려요',bond:1,reply:'허허, 실수를 말할 줄 아는 공방장이라니. 재료는 써 봐야 아는 거란다. 내일은 더 잘할 거야.'},
+      {t:'다 잘됐다고 말씀드려요',reply:'그래? 다행이구나. 그래도 힘든 일 있으면 꼭 말하렴.'}]}},
+ 2:{lines:s=>['공방 선반 위에 낡은 대패 하나 있지? 그건 네 할아버지가 50년 전에 공방을 처음 열 때 쓰던 거란다.','그땐 마을 장난감이며 그릇이며 다 손으로 만들었어. 하루에 팽이 다섯 개면 많이 만든 거였지.'+(s.flags.gear?' 오늘 안전 장비를 샀다고? 잘했다. 할아버지도 손가락 하나를 잃을 뻔했단다.':'')]},
+ 3:{lines:s=>s.mech>=1?['기계 소리가 여기까지 들리는 것 같구나. 할미 젊을 때 마을에 처음 재봉틀이 들어왔을 때도 다들 깜짝 놀랐지.']:['오늘 밤새 손으로 만들었다고? 손이 많이 아프겠구나… 할미도 그 마음 안단다.'],
+    ask:{q:'할머니께 물어볼까?',opts:[
+      {t:'할머니는 기계가 싫으세요?',bond:1,reply:'싫긴. 망치도 기계도 다 도구란다. 누가, 무엇을 위해 쓰느냐가 중요하지.'},
+      {t:'그냥 쉬세요, 할머니',reply:'그래, 우리 공방장도 푹 자렴.'}]}},
+ 4:{lines:s=>['토토, 곰곰, 냥냥은 잘 지내니?', s.flags.friendsLeft?'…곰곰이가 공방을 나갔다고? 그 녀석, 많이 서운했겠구나. 공방은 물건보다 사람이 먼저란다.':'친구들이 함께 있어서 다행이다. 공방은 물건보다 사람이 먼저란다.']},
+ 5:{lines:s=>s.keys.d5==='hide'?['고슴도치네 가게에서 그러던데… 금 간 물건이 섞여 있었다면서?','할미는 실수보다, 실수를 숨기는 게 더 속상하구나.']:['불량을 솔직하게 알렸다면서? 할미는 그게 정말 자랑스럽다.','물건은 다시 만들면 되지만, 믿음은 한번 깨지면 다시 붙이기 어렵거든.'],
+    ask:{q:'할머니께…',opts:[
+      {t:'제 생각을 솔직하게 말씀드려요',bond:1,reply:'그래, 그렇게 말해 줘서 고맙다. 그게 우리 공방의 방식이야.'},
+      {t:'피곤해서 일찍 끊어요',reply:'그래그래, 푹 자렴.'}]}},
+ 6:{lines:s=>['기가콩, 너구리가 왜 그렇게 이 땅을 탐내는지 아니?','공방 앞으로 새 큰길이 난단다. 그러면 땅값이 몇 배로 오르지. 너구리는 그걸 알고 있었던 거야.','…하지만 할미는 이제 다 컸다고 생각해. 내일 이 공방이 어떻게 될지는 네가 정하렴.'],
+    ask:{q:'할머니께 마지막으로…',opts:[
+      {t:'"할머니, 내일 꼭 축제에 오세요"',bond:1,reply:'허리가 좀 나았으니 꼭 가마. 우리 공방장이 만든 축제를 봐야지.'},
+      {t:'"제가 알아서 할게요"',reply:'그래, 믿는다.'}]}}
+};
+
+/* 너구리 이야기 장면 */
+const RACCOON_SCENES = {
+ 2:{place:'outside',lines:['(밤늦게 공방 밖에서 무슨 소리가 나요. 창밖을 내다보니…)','너구리 중개인이 줄자로 공방 땅을 재고 있어요.','너구리: 흠흠, 가로 30미터… 길이 나면 여기가 딱 정문 자리겠군.']},
+ 5:{place:'hill',lines:['(아침, 마을 언덕 위가 시끌시끌해요.)','너구리의 커다란 공장 공사가 시작됐어요. 굴뚝이 벌써 세 개나 올라갔어요.','너구리: 공방장, 내 공장이 다 지어지면 하루에 장난감 만 개도 거뜬하다네. 생각 잘 해 두게.']}
+};
+
+/* 기가콩 공방 일기 */
+const DIARY_LEAN = {
+ master:'손때 묻은 공구들이 자꾸 눈에 들어와. 할아버지처럼 끝까지 손으로 해 볼까?',
+ smart:'기계들이 척척 움직이는 걸 보면 가슴이 두근거려. 더 똑똑한 공방이 될 수 있을까?',
+ custom:'한 사람 한 사람에게 꼭 맞는 물건… 그런 걸 만들 수 있다면 좋겠다.',
+ green:'버려지는 조각들이 자꾸 아까워. 다시 쓸 방법이 더 있을 거야.',
+ coop:'마을 사람들이 공방 일을 자기 일처럼 도와줘. 다 같이 꾸리는 공방도 멋지겠다.',
+ safe:'오늘도 아무도 안 다쳤어. 그게 제일 다행이야.',
+ mass:'물건이 산더미처럼 팔려! …그런데 강아지 이웃 표정이 자꾸 마음에 걸려.',
+ hero:'약속한 물건을 하나씩 해내는 게 뿌듯해. 축제까지 이대로만!',
+ quiet:'오늘은 그럭저럭. 우리 공방은 어떤 공방이 되고 싶은 걸까?',
+ accident:'곰곰이 팔에 감은 붕대가 자꾸 생각나. 이대로 괜찮을까…',
+ defect:'손님들 눈을 똑바로 못 보겠어. 마을 사람들이 우리를 다시 믿어 줄까?',
+ sold:'', hidden:''
+};
+function diaryLean(S){
+  const f={...S.flags}; const T={...S,flags:f}; delete f.final;
+  if(T.day<7){ f.delivered=(f.delivered||0)+(7-T.day); }
+  let id=decideEnding(T);
+  if(id==='sold'||id==='hidden') id='quiet';
+  return id;
+}
+function diaryFeel(st){
+  const low=STATS.filter(s=>st[s.k]<35).map(s=>s.n), high=STATS.filter(s=>st[s.k]>=75).map(s=>s.n);
+  if(low.length) return `요즘 ${low.join('·')}이(가) 걱정이야.`;
+  if(high.length) return `${high.join('·')}만큼은 자신 있어!`;
+  return '아직 공방이 어디로 갈지 잘 모르겠어.';
+}
+
+/* ===== 내 공방 꾸리기 ===== */
+const SIGN_COLORS = [{k:'#f2c230',n:'해바라기 노랑'},{k:'#e9573f',n:'토마토 빨강'},{k:'#4fb3e0',n:'하늘 파랑'},{k:'#6dbb5c',n:'새싹 초록'},{k:'#c98ee0',n:'라벤더 보라'}];
+const CATCH = [{k:'',n:'말버릇 없음',ex:'좋아, 해 보자!'},{k:'콩',n:'~콩!',ex:'좋아, 해 보자콩!'},{k:'다구',n:'~다구!',ex:'좋아, 해 보자다구!'},{k:'뚝딱',n:'~뚝딱!',ex:'좋아, 해 보자 뚝딱!'}];
+function withCatch(text,k){
+  if(!k) return text;
+  return text.replace(/([가-힣])([!?.~…]*)$/,(m,ch,p)=>k==='뚝딱'?`${ch} 뚝딱${p||'!'}`:`${ch}${k}${p||'!'}`);
+}
+/* 처음 대사에서 기가콩의 대답 고르기 */
+const KONG_ANSWER = [
+  {t:'"할머니 공방, 제가 꼭 지킬게요!"',set:{vow:'keep'},bond:1},
+  {t:'"7일 동안 마을 최고의 공방으로 만들어 볼게요!"',set:{vow:'grow'}},
+  {t:'"제 방식대로 새롭게 바꿔 볼래요!"',set:{vow:'new'}}
+];
+
+/* ===== 제한 시간 위기 사건 ===== (def: 시간 초과 때 고르는 번호) */
+const CRISIS = {
+ 3:{when:s=>s.mech>=1,who:'toto_worry',title:'⚡ 정전!',sec:10,def:2,
+    text:'퍽! 전동 공구가 한창 돌아가는데 공방 전기가 나갔어요! 주문은 아직 반도 못 만들었어요!',
+    textHand:'앗! 밤샘 작업 중에 등잔이 넘어져 작업대에 불씨가 튀었어요!',
+    choices:[{t:'옆집에서 발전기를 빌려와요',m:-30,eff:{p:3},reply:'토토: 다시 돌아간다! 휴…'},
+             {t:'손 공구로 마저 만들어요',eff:{q:3,p:-6},reply:'토토: 느리지만 끝까지 해 보자!'},
+             {t:'전기가 들어올 때까지 기다려요',eff:{p:-10,t:-3},reply:'(한참 뒤에야 전기가 들어왔어요…)'}],
+    handChoices:[{t:'모래를 덮어 바로 꺼요',eff:{s:3},reply:'토토: 휴, 큰일 날 뻔했다.'},
+             {t:'물을 뿌려요',eff:{s:-2,q:-3},reply:'불은 꺼졌지만 나무 재료가 젖어 버렸어요.'},
+             {t:'일단 하던 일부터 마저 해요',eff:{s:-10},reply:'불씨가 번져 작업대 한쪽이 그을렸어요!',accident:true}],
+    owl:'정전·화재 같은 비상 상황에 대비해 비상 계획과 소화기를 갖추는 것도 공장 운영의 일부예요.'},
+ 5:{when:s=>true,who:'nyang_worry',title:'💨 기계에서 연기가!',sec:10,def:1,
+    text:'냥! 기계(작업대) 쪽에서 타는 냄새와 연기가 나요! 축제 물건이 아직 남았는데…',
+    choices:[{t:'바로 전원을 끄고 모두 대피시켜요',eff:{s:8,p:-5},reply:'냥냥: 다행히 모터가 조금 뜨거워진 거래.'},
+             {t:'조금만 더 돌려서 오늘 물량을 채워요',eff:{p:6,s:-12},reply:'펑! 모터가 멈추고 곰곰이 손을 데었어요…',accident:true},
+             {t:'곰곰이에게 점검을 부탁해요',need:s=>!s.flags.friendsLeft,eff:{s:5,q:2},reply:'곰곰: 벨트가 헐거워서 마찰열이 났어! 금방 고칠게.'}],
+    owl:'이상 신호(연기·소리·진동)가 보이면 먼저 멈추고 점검하는 것이 산업 안전의 기본이에요.'},
+ 7:{when:s=>true,who:'hedgehog',title:'⏰ 납품 마감 10분 전!',sec:10,def:2,
+    text:'축제 시작 10분 전! 수레 바퀴가 진흙에 빠져서 물건을 실은 수레가 움직이지 않아요!',
+    choices:[{t:'친구들과 다 같이 수레를 밀어요',eff:{t:5},reply:'영차! 친구들이 모두 달려와 수레를 밀었어요!'},
+             {t:'물건을 손으로 나눠 들고 달려요',eff:{t:2,q:-3},reply:'헉헉… 몇 개는 떨어뜨렸지만 제시간에 도착!'},
+             {t:'어쩔 수 없지… 늦게 가요',eff:{t:-8},reply:'축제가 시작하고 한참 뒤에야 도착했어요…'}],
+    owl:'만든 물건을 제때 손님에게 전달하는 것(물류·납기)도 제조의 중요한 부분이에요.'}
+};
+
+/* ===== 엔딩 힌트 ===== */
+const END_HINT = {
+ accident:'안전 장비 없이 기계를 무리하게 돌린다면…',
+ defect:'불량을 숨기고, 마을의 믿음이 바닥까지 떨어진다면…',
+ sold:'마지막 밤, 너구리의 제안을 그대로 받아들인다면…',
+ hidden:'할머니와 마음을 자주 나누고, 손기술을 지키며 마을의 믿음을 얻는다면…',
+ master:'7일 동안 끝까지 기계를 들이지 않고 품질을 높인다면…',
+ smart:'센서·로봇 팔까지 들이고 품질과 생산성을 모두 높인다면…',
+ custom:'3D 프린터로 어르신들 손에 꼭 맞는 선물을 만든다면…',
+ green:'친환경 재료와 재활용으로 환경을 아주 높게 지킨다면…',
+ coop:'마을 사람들의 믿음을 얻고 마지막에 함께하는 길을 고른다면…',
+ safe:'사고 한 번 없이 안전을 아주 높게 지킨다면…',
+ mass:'생산성만 쭉쭉 올리고 환경이나 이웃은 뒤로 미룬다면…',
+ hero:'약속한 물건을 거의 매일 제때 납품하고 믿음을 얻는다면…',
+ quiet:'특별히 한쪽으로 치우치지 않는다면…'
+};
+
+/* ===== 소리: WebAudio 칩튠 배경 음악 + 효과음 (파일 없이 코드로) ===== */
+const AU = {
+  ctx:null, master:null, bgmGain:null, on: localStorage.getItem('gkf_sound')!=='off',
+  track:null, timer:null, step:0, nextT:0,
+  init(){ if(this.ctx) return; try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    this.master=this.ctx.createGain(); this.master.gain.value=this.on?0.5:0; this.master.connect(this.ctx.destination);
+    this.bgmGain=this.ctx.createGain(); this.bgmGain.gain.value=0.22; this.bgmGain.connect(this.master);}catch(e){} },
+  toggle(){ this.on=!this.on; localStorage.setItem('gkf_sound',this.on?'on':'off'); this.init(); if(this.master) this.master.gain.value=this.on?0.5:0; if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); return this.on; },
+  note(freq,t,dur,type='square',vol=0.2,dest){ if(!this.ctx||!freq) return; const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(dest||this.master); o.start(t); o.stop(t+dur+0.02); },
+  hz(m){ return m?440*Math.pow(2,(m-69)/12):0; },
+  /* 효과음 */
+  sfx(name){ if(!this.on) return; this.init(); if(!this.ctx) return; const t=this.ctx.currentTime;
+    const S={
+      blip:()=>this.note(this.hz(72+Math.floor(Math.random()*5)),t,0.04,'square',0.05),
+      click:()=>this.note(880,t,0.05,'square',0.08),
+      good:()=>{[72,76,79,84].forEach((m,i)=>this.note(this.hz(m),t+i*0.07,0.12,'square',0.12));},
+      bad:()=>{[60,56].forEach((m,i)=>this.note(this.hz(m),t+i*0.12,0.2,'sawtooth',0.1));},
+      coin:()=>{this.note(this.hz(88),t,0.06,'square',0.1);this.note(this.hz(93),t+0.06,0.18,'square',0.1);},
+      hit:()=>this.note(this.hz(84),t,0.08,'triangle',0.2),
+      miss:()=>this.note(this.hz(48),t,0.12,'square',0.1),
+      machine:()=>{for(let i=0;i<6;i++)this.note(this.hz(40+(i%2)*2),t+i*0.06,0.06,'sawtooth',0.06);},
+      saw:()=>{for(let i=0;i<4;i++)this.note(this.hz(64+(i%2)*3),t+i*0.08,0.07,'sawtooth',0.05);},
+      day:()=>{[67,72,76,79,84].forEach((m,i)=>this.note(this.hz(m),t+i*0.09,0.18,'triangle',0.15));},
+      phone:()=>{for(let i=0;i<2;i++)for(let k=0;k<6;k++)this.note(i%2?1320:1100,t+i*0.5+k*0.05,0.05,'square',0.04);},
+      ending:()=>{[60,64,67,72,76,79,84].forEach((m,i)=>this.note(this.hz(m),t+i*0.12,0.35,'triangle',0.15));}
+    }; (S[name]||(()=>{}))(); },
+  /* 배경 음악: 8분음표 단위 [멜로디, 베이스] (0 = 쉼) */
+  TRACKS:{
+    day:{bpm:112,mel:[72,0,76,79,76,0,72,74, 76,0,74,72,69,0,67,0, 69,0,72,76,74,0,72,69, 67,0,69,72,72,0,0,0],bas:[48,0,55,0,53,0,55,0, 48,0,55,0,50,0,55,0, 53,0,57,0,55,0,50,0, 48,0,55,0,48,0,0,0],w:'square'},
+    night:{bpm:72,mel:[69,0,72,0,76,0,74,72, 71,0,0,0,67,0,0,0, 69,0,72,0,77,0,76,74, 72,0,0,0,0,0,0,0],bas:[45,0,0,0,52,0,0,0, 43,0,0,0,50,0,0,0, 41,0,0,0,48,0,0,0, 45,0,0,0,40,0,0,0],w:'triangle'},
+    festival:{bpm:140,mel:[79,77,76,77,79,0,79,0, 81,79,77,76,74,0,74,0, 76,77,79,81,83,0,84,0, 83,81,79,77,79,0,0,0],bas:[48,55,48,55,53,57,53,57, 50,57,50,57,55,59,55,59, 48,55,48,55,53,57,53,57, 55,59,55,59,48,55,48,0],w:'square'},
+    tension:{bpm:96,mel:[69,0,70,0,69,0,65,0, 64,0,65,0,64,0,0,0, 69,0,72,0,71,0,70,0, 69,0,0,0,0,0,0,0],bas:[45,45,0,45,45,0,44,0, 43,43,0,43,43,0,44,0, 45,45,0,45,45,0,44,0, 45,0,0,0,40,0,0,0],w:'square'},
+    ending:{bpm:84,mel:[72,0,76,0,79,0,84,0, 83,0,79,0,76,0,79,0, 77,0,81,0,84,0,81,0, 79,0,0,0,0,0,0,0],bas:[48,0,0,0,55,0,0,0, 52,0,0,0,55,0,0,0, 53,0,0,0,57,0,0,0, 55,0,0,0,48,0,0,0],w:'triangle'}
+  },
+  bgm(name){ this.init(); if(!this.ctx||this.track===name) return; this.track=name; this.step=0; this.nextT=this.ctx.currentTime+0.1;
+    clearInterval(this.timer); if(!name) return;
+    this.timer=setInterval(()=>{ const T=this.TRACKS[this.track]; if(!T||!this.ctx) return; const dt=60/T.bpm/2;
+      while(this.nextT<this.ctx.currentTime+0.25){ const i=this.step%T.mel.length;
+        this.note(this.hz(T.mel[i]),this.nextT,dt*0.9,T.w,0.16,this.bgmGain);
+        this.note(this.hz(T.bas[i]),this.nextT,dt*1.6,'triangle',0.22,this.bgmGain);
+        this.nextT+=dt; this.step++; } },80); }
+};
+document.addEventListener('pointerdown',()=>{AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();},{once:false});
+
+/* ===== 도트 그림: 공방 장면 + 물건 아이콘 ===== */
+const PX = {W:384,H:192,img:{},ready:false};
+PX.load = function(names){
+  return Promise.all(names.map(n=>new Promise(res=>{const i=new Image();i.onload=()=>{PX.img[n]=i;res()};i.onerror=res;i.src='img/'+n+'.png';})));
+};
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x|0,y|0,w|0,h|0);}
+
+const MATCOL = {wood:['#b07a45','#8a5a2e','#d39a5c'],metal:['#9aa4ad','#6e7780','#c9d0d6'],plastic:['#e9573f','#2f80c9','#f2c230'],etc:['#c98e6a','#7aa35a','#e8e0d0']};
+function matColor(m,i){ if(!m) return '#d39a5c'; if(m.id==='stain') return ['#c7d0d8','#8d98a2','#eef2f5'][i]; if(m.id==='alu') return ['#d0d6dc','#a3abb3','#f0f3f6'][i];
+  if(m.id==='pp') return ['#4fb3e0','#2b84ad','#a8e0f5'][i]; if(m.id==='abs') return ['#e9573f','#b8402d','#f7a08f'][i];
+  if(m.id==='melamine') return ['#5a4b44','#3a302b','#8a7a70'][i]; if(m.id==='recyc') return ['#6fa86a','#4c7d48','#b9d98a'][i];
+  if(m.id==='bio') return ['#e8d79a','#bca863','#f6eec8'][i]; if(m.id==='ceramic') return ['#e6dccb','#b8a98f','#fbf6ee'][i];
+  if(m.id==='mdf') return ['#c9a57a','#a08058','#e0c59c'][i]; if(m.id==='ply') return ['#d9b27a','#a9824c','#f0d29f'][i];
+  return MATCOL[m.cat][i]; }
+
+/* --- 물건 아이콘 (16x16 칸) --- */
+function drawToy(c,type,x,y,s,m,defect){
+  const a=matColor(m,0),b=matColor(m,1),h=matColor(m,2),u=s/16;
+  const r=(X,Y,W,H,col)=>R(c,x+X*u,y+Y*u,W*u,H*u,col);
+  switch(type){
+    case 'rattle': r(5,1,6,6,a);r(6,2,2,2,h);r(7,7,2,8,b);r(6,14,4,1,b);break;
+    case 'top': r(3,4,10,4,a);r(4,8,8,2,b);r(6,10,4,2,a);r(7,12,2,3,b);r(7,1,2,3,b);r(4,5,8,1,h);break;
+    case 'duck': r(2,8,12,5,a);r(3,13,10,1,b);r(9,3,4,5,a);r(13,5,2,2,'#f29b2f');r(10,4,1,1,'#222');r(3,9,5,1,h);break;
+    case 'house': r(2,7,12,8,a);r(1,4,14,3,b);r(4,2,8,2,b);r(6,10,4,5,'#5a3a22');r(3,8,2,2,h);break;
+    case 'axle': r(1,7,14,2,a);r(0,5,3,6,b);r(13,5,3,6,b);r(2,7,12,1,h);break;
+    case 'chair': r(3,2,2,13,b);r(3,8,10,2,a);r(11,8,2,7,b);r(3,2,8,2,a);r(4,8,8,1,h);break;
+    case 'block': r(2,4,12,10,a);r(3,2,3,2,a);r(10,2,3,2,a);r(2,12,12,2,b);r(3,5,4,1,h);break;
+    case 'cup': r(4,3,8,12,a);r(12,6,3,5,b);r(5,4,2,9,h);r(4,14,8,1,b);break;
+    case 'pot': r(3,6,10,7,'#5d6670');r(4,7,3,2,'#8f98a2');r(0,7,3,2,a);r(13,7,3,2,a);r(3,13,10,1,'#3d444b');r(6,4,4,2,'#5d6670');break;
+    case 'pinwheel': r(7,7,2,8,b);r(3,3,4,4,a);r(9,3,4,4,h);r(3,9,4,2,h);r(9,9,4,2,a);r(7,5,2,2,b);break;
+    case 'planter': r(3,6,10,8,a);r(2,5,12,2,b);r(5,1,2,4,'#4c9a4a');r(8,2,2,3,'#6dbb5c');r(4,7,3,1,h);break;
+    case 'bucket': r(3,5,10,9,a);r(2,4,12,2,b);r(4,1,8,1,b);r(3,1,1,4,b);r(12,1,1,4,b);r(4,6,2,6,h);break;
+    case 'gift': r(2,5,12,10,a);r(1,4,14,3,b);r(7,4,2,11,'#f2c230');r(5,1,3,3,'#f2c230');r(8,1,3,3,'#f2c230');break;
+    default: r(2,2,12,12,a);
+  }
+  if(defect==='crack'){ c.fillStyle='#1d1410'; [[8,3],[7,5],[8,7],[9,9],[8,11]].forEach(([X,Y])=>c.fillRect(x+X*u,y+Y*u,u,2*u)); }
+  else if(defect==='chip'){ c.clearRect(x+11*u,y+2*u,5*u,5*u); }
+  else if(defect==='color'){ R(c,x+4*u,y+8*u,6*u,4*u,'#7d2fb3'); }
+  else if(defect==='bent'){ c.save(); c.globalCompositeOperation='source-atop'; R(c,x,y+11*u,16*u,5*u,'rgba(0,0,0,.35)'); c.restore(); R(c,x+12*u,y+12*u,3*u,3*u,'#1d1410'); }
+}
+
+/* --- 공방 장면 --- */
+PX.shop = function(c,o,tick){
+  const mech=o.mech||0, t=tick||0, d=o.deco||[];
+  c.imageSmoothingEnabled=false;
+  // 벽
+  const wallA = mech>=3?'#cfd8de':mech>=2?'#d9cbb5':'#e7cfa6', wallB = mech>=3?'#b9c4cc':mech>=2?'#c8b79b':'#d6b98a';
+  R(c,0,0,384,124,wallA);
+  for(let y=0;y<124;y+=12) R(c,0,y,384,1,wallB);
+  if(mech<2) for(let x=0;x<384;x+=32) R(c,x,0,1,124,wallB);
+  // 바닥
+  R(c,0,124,384,68,mech>=2?'#8f8a80':'#9b6a3e');
+  for(let x=0;x<384;x+=24) R(c,x,124,1,68,mech>=2?'#7d786f':'#86592f');
+  R(c,0,124,384,3,'#5a3a22');
+  if(d.includes('rug')) { R(c,120,160,150,24,'#c0392b'); R(c,124,164,142,16,'#d9544a'); }
+  // 창문
+  const night=o.night;
+  R(c,18,18,66,52,'#5a3a22'); R(c,22,22,58,44,night?'#25305a':'#9fd6f2');
+  if(!night){R(c,30,40,20,6,'#fff');R(c,52,32,16,5,'#fff');} else {R(c,60,28,6,6,'#f6e9a8');R(c,32,34,1,1,'#fff');R(c,44,50,1,1,'#fff');}
+  R(c,50,22,2,44,'#5a3a22'); R(c,22,43,58,2,'#5a3a22');
+  if(d.includes('curtain')){ R(c,16,16,12,58,'#f0a5c0'); R(c,74,16,12,58,'#f0a5c0'); for(let y=20;y<70;y+=8){R(c,19,y,3,3,'#fff');R(c,78,y+4,3,3,'#fff');} }
+  if(d.includes('plant')){ R(c,40,70,16,10,'#b5653b'); R(c,44,58,3,12,'#4c9a4a'); R(c,48,54,3,16,'#6dbb5c'); R(c,52,60,3,10,'#4c9a4a'); }
+  // 간판
+  R(c,136,4,112,20,'#5a3a22'); R(c,138,6,108,16,o.signCol||'#f2c230');
+  c.fillStyle='#3a241a'; c.font='bold 10px "Galmuri11",monospace'; c.textAlign='center';
+  c.fillText((o.sign||'콩콩 공방')+(mech>=3?' (스마트)':mech>=2?' (공장)':''),192,18);
+  // 문 (오른쪽)
+  R(c,334,46,44,78,'#6b4426'); R(c,338,50,36,74,'#8a5a2e'); R(c,366,86,4,4,'#f2c230');
+  // 장식
+  if(d.includes('clock')){ R(c,104,20,18,22,'#6b4426'); R(c,107,24,12,12,'#f6eedc'); R(c,112,26,2,5,'#222'); R(c,112,30,4,1,'#222'); R(c,112,42,2,6+((t/8|0)%2)*2,'#b08a2e'); }
+  if(d.includes('photo')){ R(c,256,22,22,18,'#b08a2e'); R(c,259,25,16,12,'#e7cfa6'); R(c,264,28,6,6,'#8a5a2e'); }
+  if(d.includes('flag')){ for(let i=0;i<10;i++){ const cols=['#e9573f','#f2c230','#4fb3e0','#6dbb5c']; c.fillStyle=cols[i%4]; c.beginPath(); c.moveTo(90+i*24,2); c.lineTo(102+i*24,2); c.lineTo(96+i*24,12); c.fill(); } R(c,88,1,240,1,'#5a3a22'); }
+  if(d.includes('lights')){ for(let i=0;i<16;i++){ R(c,8+i*24,28+(i%2)*3,3,3,((i+(t/6|0))%3===0)?'#fff7a8':'#f2c230'); } }
+  if(d.includes('fish')){ R(c,282,96,30,22,'#6fc3e8'); R(c,282,94,30,2,'#e6f6fc'); R(c,290+((t/4|0)%10),104,5,3,'#f29b2f'); R(c,282,118,30,4,'#6b4426'); }
+  if(d.includes('bear')){ R(c,10,84,40,40,'#6b4426'); R(c,13,87,34,34,'#d9b27a'); R(c,22,96,12,14,'#a0683a'); R(c,20,92,5,5,'#a0683a'); R(c,32,92,5,5,'#a0683a'); }
+
+  // ---- 기계화 단계별 설비 ----
+  // 공구판
+  R(c,96,48,80,42,'#c49a62'); for(let x=100;x<172;x+=6) for(let y=52;y<88;y+=6) R(c,x,y,1,1,'#8a5a2e');
+  R(c,102,56,4,24,'#6b4426'); R(c,100,54,8,4,'#9aa4ad'); // 망치
+  R(c,114,54,20,6,'#c9d0d6'); R(c,130,54,6,10,'#8a5a2e'); // 톱
+  R(c,144,56,3,22,'#c9d0d6'); R(c,143,72,5,8,'#e9573f'); // 끌
+  R(c,156,58,12,4,'#8a5a2e'); R(c,158,56,8,2,'#c9d0d6'); // 대패
+  // 작업대
+  R(c,150,108,120,8,'#8a5a2e'); R(c,150,108,120,2,'#b07a45'); R(c,156,116,6,30,'#6b4426'); R(c,258,116,6,30,'#6b4426');
+  // 작업대 위 재료
+  R(c,170,100,22,8,'#d39a5c'); R(c,196,103,14,5,'#c9d0d6');
+  if(mech>=1){ // 전동 톱 + 드릴 프레스
+    R(c,60,104,50,8,'#f2c230'); R(c,62,112,6,30,'#555'); R(c,102,112,6,30,'#555'); R(c,80,98,10,6,'#c9d0d6');
+    if(t%8<4) R(c,84,96,2,2,'#fff');
+    R(c,282,70,8,72,'#555'); R(c,272,66,30,14,'#f2c230'); R(c,284,80,4,10,'#c9d0d6'); R(c,274,110,26,4,'#777');
+    if(o.gear){ R(c,240,60,14,8,'#3fa9f5'); R(c,240,60,14,2,'#fff'); }
+  }
+  if(mech>=2){ // 컨베이어 + 사출 성형기
+    R(c,20,158,300,10,'#444'); R(c,20,156,300,2,'#777');
+    for(let x=20;x<320;x+=10) R(c,x+((t*1)%10),160,4,6,'#666');
+    for(let k=0;k<6;k++){ const bx=20+((t*1+k*52)%300); R(c,bx,148,10,8,['#e9573f','#2f80c9','#f2c230'][k%3]); R(c,bx+1,146,3,2,['#e9573f','#2f80c9','#f2c230'][k%3]); }
+    R(c,300,118,30,40,'#2f80c9'); R(c,304,124,22,10,'#1b4f80'); R(c,306,126,6,3,(t%10<5)?'#6dfb6d':'#2a7a2a');
+  }
+  if(mech>=3){ // 로봇 팔 + 모니터 + 센서
+    R(c,196,20,52,32,'#333'); R(c,199,23,46,26,'#0f2a1f');
+    for(let i=0;i<8;i++){ const hh=4+((i*7+(t/6|0))%14); R(c,202+i*5,47-hh,3,hh,'#6dfb6d'); }
+    const ang = Math.sin(t/12);
+    R(c,230,146,14,10,'#f29b2f'); R(c,235,118,4,28,'#f29b2f'); R(c,235+ang*10,112,18,4,'#f29b2f'); R(c,251+ang*10,110,4,8,'#555');
+    R(c,20,150,3,3,(t%6<3)?'#ff3b3b':'#6dfb6d');
+  }
+  if(o.printer){ R(c,216,84,26,24,'#2d2d2d'); R(c,219,87,20,16,'#7fd3f7'); R(c,226+((t/3|0)%8),88,3,2,'#f2c230'); R(c,226,98,8,4,'#e8d79a'); }
+  if(d.includes('cat')){ const cx=262+((t/20|0)%3); R(c,cx,98,12,8,'#555'); R(c,cx+9,94,5,5,'#555'); R(c,cx+9,93,1,2,'#555'); R(c,cx+13,93,1,2,'#555'); R(c,cx-2,96,2,4,'#555'); }
+  if(o.dust && mech<=1) for(let i=0;i<5;i++) R(c,180+((t*3+i*17)%40),104-((t+i*5)%10),1,1,'#f0d29f');
+  if(o.festival){ R(c,0,0,384,192,'rgba(255,240,200,.12)'); }
+
+  // ---- 선택의 흔적 ----
+  if(o.signs){ R(c,296,14,26,22,'#f2c230'); R(c,298,16,22,18,'#222'); R(c,300,18,18,14,'#f2c230'); R(c,308,20,2,7,'#222'); R(c,308,29,2,2,'#222'); }
+  if(o.waste>0){ const n=o.waste; for(let i=0;i<n*6;i++){ const x=292+((i*37)%40)-((i*13)%9), y=124-((i*7)%(6+n*4)); R(c,x,y,4,3,['#c9a57a','#e9573f','#2f80c9','#a08058','#888'][i%5]); } }
+  if(o.jig){ R(c,240,102,14,6,'#3c9a4a'); R(c,242,100,3,2,'#3c9a4a'); }
+  PX.chars(c,o,t);
+  if(o.smog){ for(let i=0;i<8;i++){ const x=(i*61+t)%420-30; c.fillStyle='rgba(90,90,90,.18)'; c.fillRect(x,10+(i%3)*24,70,18); } c.fillStyle='rgba(120,110,90,.15)'; c.fillRect(0,0,384,192); }
+  if(night){ R(c,0,0,384,192,'rgba(20,24,60,.35)'); }
+  if(o.empty){ R(c,0,0,384,192,'rgba(60,50,40,.35)'); }
+};
+PX.chars = function(c,o,t){
+
+  (o.chars||[]).forEach(ch=>{
+    if(ch.lie){ const im=PX.img[ch.img]; if(!im) return; c.save(); c.translate(ch.x,ch.y||150); c.rotate(-Math.PI/2); c.drawImage(im,-im.width/2,-im.height/2); c.restore(); return; }
+    const im=PX.img[ch.img]; if(!im) return;
+    const bob = ch.bob? ((t/8|0)%2) : 0;
+    const x=Math.round(ch.x-im.width/2), y=(ch.base||188)-im.height-bob;
+    if(ch.flip){ c.save(); c.translate(x+im.width,y); c.scale(-1,1); c.drawImage(im,0,0); c.restore(); }
+    else c.drawImage(im,x,y);
+  });
+};
+
+/* 장면 캔버스 관리 */
+PX.mount = function(canvas,getOpts){
+  const c=canvas.getContext('2d'); let tick=0, alive=true;
+  canvas.width=PX.W; canvas.height=PX.H;
+  function loop(){ if(!alive) return; PX.scene(c,getOpts(),tick++); setTimeout(()=>requestAnimationFrame(loop),83); }
+  loop();
+  return ()=>{alive=false};
+};
+
+/* ===== 바깥 장면 ===== */
+function sky(c,night,t){
+  const cols=night?['#141a3a','#1d2550','#26306a','#33407e']:['#7cc8f0','#93d3f3','#aadcf5','#c4e7f8'];
+  cols.forEach((col,i)=>R(c,0,i*30,384,30,col));
+  if(night){ for(let i=0;i<40;i++){ const x=(i*97)%384,y=(i*53)%110; R(c,x,y,1,1,((i+(t/10|0))%7)?'#fff':'#ffe9a0'); } R(c,320,18,16,16,'#f6e9a8'); R(c,326,18,10,10,night?'#1d2550':'#fff'); }
+  else { R(c,330,16,20,20,'#ffe066'); R(c,326,22,28,8,'#ffe066'); const cx=(t/3)%460-60; R(c,cx,24,34,8,'#fff');R(c,cx+8,18,18,8,'#fff'); R(c,(cx+200)%460-60,46,28,7,'#fff'); }
+}
+function house(c,x,y,w,h,wall,roof,lit){
+  R(c,x,y,w,h,wall); c.fillStyle=roof; c.beginPath(); c.moveTo(x-6,y); c.lineTo(x+w/2,y-h*0.6); c.lineTo(x+w+6,y); c.fill();
+  R(c,x+w/2-5,y+h-16,10,16,'#6b4426'); R(c,x+6,y+8,10,9,lit?'#ffe28a':'#9fd6f2'); R(c,x+w-16,y+8,10,9,lit?'#ffe28a':'#9fd6f2');
+}
+function tree(c,x,y){ R(c,x-2,y-14,5,14,'#6b4426'); R(c,x-10,y-34,21,20,'#4c9a4a'); R(c,x-7,y-40,15,8,'#6dbb5c'); }
+PX.village = function(c,o,t){
+  sky(c,o.night,t);
+  R(c,0,96,384,40,'#8fcf7a'); c.fillStyle='#7bbf68'; c.beginPath(); c.moveTo(0,110); c.quadraticCurveTo(100,70,200,104); c.quadraticCurveTo(300,80,384,100); c.lineTo(384,140); c.lineTo(0,140); c.fill();
+  R(c,0,136,384,56,'#a8d68a'); R(c,0,150,384,20,'#e6cf9a'); for(let x=0;x<384;x+=14) R(c,x,158,7,2,'#d4b97e');
+  house(c,14,96,60,40,'#f3dcc0','#c0392b',o.night); house(c,300,98,64,38,'#e7e0f0','#2f80c9',o.night);
+  house(c,150,92,84,44,'#f6ead2','#8a5a2e',o.night); R(c,166,74,52,10,'#5a3a22'); R(c,168,76,48,6,'#f2c230');
+  tree(c,100,136); tree(c,262,136); tree(c,372,136);
+  if(o.festival){
+    for(let i=0;i<12;i++){ c.fillStyle=['#e9573f','#f2c230','#4fb3e0','#6dbb5c'][i%4]; c.beginPath(); c.moveTo(i*34,52); c.lineTo(i*34+14,52); c.lineTo(i*34+7,64); c.fill(); }
+    R(c,0,51,384,1,'#5a3a22');
+    [[30,'#e9573f'],[120,'#2f80c9'],[250,'#3c9a4a']].forEach(([x,col])=>{ R(c,x,124,64,22,'#f6ead2'); for(let k=0;k<8;k++) R(c,x+k*8,116,8,8,k%2?col:'#fff'); R(c,x+4,128,10,8,'#f2c230'); R(c,x+20,128,10,8,'#e9573f'); R(c,x+40,128,12,8,'#4fb3e0'); });
+    for(let i=0;i<30;i++){ const x=(i*53+t*2)%384, y=(i*29+t*3)%140; R(c,x,y,2,2,['#e9573f','#f2c230','#4fb3e0','#6dbb5c','#fff'][i%5]); }
+    R(c,120,6,144,18,'#5a3a22'); R(c,122,8,140,14,'#e9573f'); c.fillStyle='#fff'; c.font='bold 9px monospace'; c.textAlign='center'; c.fillText('콩콩 마을 축제',192,18);
+  }
+  PX.chars(c,o,t);
+  if(o.night){ R(c,0,0,384,192,'rgba(20,24,60,.3)'); }
+};
+PX.hill = function(c,o,t){
+  sky(c,false,t);
+  c.fillStyle='#7bbf68'; c.beginPath(); c.moveTo(0,150); c.quadraticCurveTo(190,40,384,140); c.lineTo(384,192); c.lineTo(0,192); c.fill();
+  R(c,0,160,384,32,'#a8d68a');
+  // 공장
+  R(c,130,62,130,46,'#8d969e'); R(c,130,62,130,6,'#6e7780'); for(let i=0;i<6;i++) R(c,138+i*20,74,12,10,'#cfe6f3');
+  for(let i=0;i<3;i++){ R(c,150+i*36,26,10,38,'#6e7780'); R(c,150+i*36,26,10,4,'#e9573f');
+    for(let k=0;k<4;k++){ const sy=22-((t/2+k*9+i*5)%36); c.fillStyle=`rgba(${o.dirty?'70,70,70':'200,200,200'},${0.6-k*0.12})`; c.fillRect(146+i*36+k*3+((t/4+k)%4),sy,14+k*3,9); } }
+  R(c,186,92,20,16,'#444'); R(c,140,52,110,9,'#2d3a44'); c.fillStyle='#fff'; c.font='bold 7px monospace'; c.textAlign='center'; c.fillText('RACCOON MEGA FACTORY',195,59);
+  // 크레인
+  R(c,282,30,4,80,'#f2c230'); R(c,250,30,70,4,'#f2c230'); R(c,300,34,1,24,'#333'); R(c,296,58,9,6,'#8d969e');
+  PX.chars(c,o,t);
+};
+PX.home = function(c,o,t){
+  R(c,0,0,384,140,'#e9d3c8'); for(let x=0;x<384;x+=16) R(c,x,0,8,140,'#e2c8bd');
+  R(c,0,140,384,52,'#b98a5c'); for(let x=0;x<384;x+=24) R(c,x,140,1,52,'#a0754b');
+  R(c,250,20,70,52,'#6b4426'); R(c,254,24,62,44,'#1d2550'); R(c,300,30,8,8,'#f6e9a8'); for(let i=0;i<6;i++)R(c,258+i*9,30+(i*7)%30,1,1,'#fff');
+  // 침대
+  R(c,20,118,150,30,'#f6ead2'); R(c,20,110,150,10,'#c98ea0'); R(c,14,92,8,60,'#6b4426'); R(c,168,104,8,48,'#6b4426'); R(c,26,108,30,12,'#fff');
+  // 선반 + 대패 + 사진
+  R(c,90,44,90,4,'#6b4426'); R(c,100,34,22,10,'#8a5a2e'); R(c,104,32,14,2,'#c9d0d6'); R(c,140,26,22,18,'#b08a2e'); R(c,143,29,16,12,'#e7cfa6'); R(c,148,32,6,6,'#8a5a2e');
+  // 탁자 + 전화
+  R(c,196,120,44,6,'#8a5a2e'); R(c,200,126,4,24,'#6b4426'); R(c,232,126,4,24,'#6b4426'); R(c,206,110,22,10,'#c0392b'); R(c,204,106,26,4,'#8e2a20');
+  if(o.ring&&(t%10<5)){ R(c,232,100,3,3,'#222'); R(c,236,96,3,3,'#222'); }
+  R(c,340,92,6,48,'#6b4426'); R(c,330,82,26,12,'#f2c230');
+  PX.chars(c,o,t);
+  R(c,0,0,384,192,'rgba(30,24,60,.18)');
+};
+PX.outside = function(c,o,t){
+  sky(c,o.night!==false,t);
+  R(c,0,140,384,52,'#4a6b3e'); R(c,0,150,384,16,'#7a6a52');
+  R(c,110,72,170,70,'#8a5a2e'); c.fillStyle='#5a3a22'; c.beginPath(); c.moveTo(100,74); c.lineTo(195,30); c.lineTo(290,74); c.fill();
+  R(c,128,90,30,24,'#ffe28a'); R(c,232,90,30,24,o.machineLight?'#9fe6ff':'#ffe28a'); R(c,142,90,2,24,'#5a3a22'); R(c,128,101,30,2,'#5a3a22');
+  R(c,182,104,26,38,'#5a3a22'); R(c,160,58,70,12,'#5a3a22'); R(c,162,60,66,8,'#f2c230'); c.fillStyle='#5a3a22'; c.font='bold 7px monospace'; c.textAlign='center'; c.fillText(o.sign||'콩콩 공방',195,67);
+  for(let x=0;x<384;x+=12){ if(x>100&&x<290) continue; R(c,x,128,3,14,'#c9a57a'); } R(c,0,132,100,2,'#c9a57a'); R(c,290,132,94,2,'#c9a57a');
+  if(o.tape){ R(c,40,160,300,1,'#f2c230'); for(let x=40;x<340;x+=20) R(c,x,158,1,5,'#f2c230'); }
+  PX.chars(c,o,t);
+};
+PX.scene = function(c,o,tick){
+  c.imageSmoothingEnabled=false;
+  const f={village:PX.village,festival:PX.village,hill:PX.hill,home:PX.home,outside:PX.outside}[o.place]||PX.shop;
+  if(o.place==='festival') o.festival=true;
+  f(c,o,tick||0);
+};
+
+/* ===== 저장소: Firebase(서버) 또는 연습 모드(이 브라우저) ===== */
+const ROOT = 'factory_rooms';
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+async function sha(text){
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))|0;return 'x'+h;
+}
+/* 한글 자판으로 친 비밀번호도 영문 자판으로 바꿔 인식 */
+const KO = (()=>{const cho='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',jung='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',jong=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+ const key={ㄱ:'r',ㄲ:'R',ㄴ:'s',ㄷ:'e',ㄸ:'E',ㄹ:'f',ㅁ:'a',ㅂ:'q',ㅃ:'Q',ㅅ:'t',ㅆ:'T',ㅇ:'d',ㅈ:'w',ㅉ:'W',ㅊ:'c',ㅋ:'z',ㅌ:'x',ㅍ:'v',ㅎ:'g',
+ ㅏ:'k',ㅐ:'o',ㅑ:'i',ㅒ:'O',ㅓ:'j',ㅔ:'p',ㅕ:'u',ㅖ:'P',ㅗ:'h',ㅘ:'hk',ㅙ:'ho',ㅚ:'hl',ㅛ:'y',ㅜ:'n',ㅝ:'nj',ㅞ:'np',ㅟ:'nl',ㅠ:'b',ㅡ:'m',ㅢ:'ml',ㅣ:'l',
+ ㄳ:'rt',ㄵ:'sw',ㄶ:'sg',ㄺ:'fr',ㄻ:'fa',ㄼ:'fq',ㄽ:'ft',ㄾ:'fx',ㄿ:'fv',ㅀ:'fg',ㅄ:'qt'};
+ return s=>[...s].map(ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return key[cho[(i/588)|0]]+key[jung[((i%588)/28)|0]]+(jong[i%28]?key[jong[i%28]]:'');}return key[ch]||ch;}).join('');})();
+
+const DB = {
+  online:false, fb:null, fs:null, auth:null, user:null, local:null,
+  async init(){
+    const cfg = window.FB_CONFIG;
+    if(cfg && cfg.apiKey){
+      try{
+        await loadScript(SDK+'firebase-app-compat.js'); await loadScript(SDK+'firebase-auth-compat.js'); await loadScript(SDK+'firebase-firestore-compat.js');
+        this.fb = firebase.initializeApp(cfg); this.fs = firebase.firestore(); this.auth = firebase.auth();
+        try{ this.fs.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
+        await new Promise(r=>{const un=this.auth.onAuthStateChanged(u=>{this.user=u;un();r();});});
+        this.online = true; return true;
+      }catch(e){ console.warn('Firebase 연결 실패, 연습 모드로', e); }
+    }
+    this.local = JSON.parse(localStorage.getItem('gkf_local')||'{"rooms":{}}'); this.online=false; return false;
+  },
+  _saveLocal(){ localStorage.setItem('gkf_local', JSON.stringify(this.local)); },
+  isTeacher(){ return this.online ? !!(this.user && this.user.email===window.TEACHER_EMAIL) : sessionStorage.getItem('gkf_t')==='1'; },
+  async ensureStudentAuth(){ if(!this.online) return; if(!this.auth.currentUser){ await this.auth.signInAnonymously(); } this.user=this.auth.currentUser; },
+  /* 교사 계정 */
+  async teacherLogin(pw){
+    pw = KO(pw);
+    if(!this.online){ const h=await sha('t:'+pw); if(!this.local.tpw) return {err:'아직 교사 계정이 없어요. 「교사 계정 만들기」를 먼저 눌러 주세요.'}; if(this.local.tpw!==h) return {err:'비밀번호가 맞지 않아요.'}; sessionStorage.setItem('gkf_t','1'); return {ok:true}; }
+    try{ await this.auth.signInWithEmailAndPassword(window.TEACHER_EMAIL,pw); this.user=this.auth.currentUser; return {ok:true}; }
+    catch(e){ return {err: /user-not-found|invalid-credential|wrong-password|INVALID_LOGIN/.test(e.code+e.message)?'비밀번호가 맞지 않거나, 아직 교사 계정을 만들지 않았어요.':'로그인 실패: '+e.code}; }
+  },
+  async teacherCreate(pw){
+    pw = KO(pw); if(pw.length<6) return {err:'비밀번호는 6자 이상으로 정해 주세요.'};
+    if(!this.online){ if(this.local.tpw) return {err:'이미 교사 계정이 있어요.'}; this.local.tpw=await sha('t:'+pw); this._saveLocal(); sessionStorage.setItem('gkf_t','1'); return {ok:true}; }
+    try{ await this.auth.createUserWithEmailAndPassword(window.TEACHER_EMAIL,pw); this.user=this.auth.currentUser; return {ok:true}; }
+    catch(e){ return {err: /already-in-use/.test(e.code)?'이미 교사 계정이 있어요. 로그인해 주세요.':'만들기 실패: '+e.code}; }
+  },
+  async teacherChangePw(oldPw,newPw){
+    newPw=KO(newPw); if(newPw.length<6) return {err:'새 비밀번호는 6자 이상이에요.'};
+    if(!this.online){ if(this.local.tpw!==await sha('t:'+KO(oldPw))) return {err:'지금 비밀번호가 맞지 않아요.'}; this.local.tpw=await sha('t:'+newPw); this._saveLocal(); return {ok:true}; }
+    try{ const cred=firebase.auth.EmailAuthProvider.credential(window.TEACHER_EMAIL,KO(oldPw)); await this.auth.currentUser.reauthenticateWithCredential(cred); await this.auth.currentUser.updatePassword(newPw); return {ok:true}; }
+    catch(e){ return {err:'바꾸지 못했어요: '+e.code}; }
+  },
+  async teacherLogout(){ if(this.online) await this.auth.signOut(); sessionStorage.removeItem('gkf_t'); },
+  /* 방 */
+  async getRoom(code){ code=(code||'').toUpperCase();
+    if(!this.online) return this.local.rooms[code]? {...this.local.rooms[code].info, code} : null;
+    const d=await this.fs.collection(ROOT).doc(code).get(); return d.exists? {...d.data(),code} : null; },
+  async listRooms(){ if(!this.online) return Object.entries(this.local.rooms).map(([k,v])=>({...v.info,code:k}));
+    const q=await this.fs.collection(ROOT).get(); return q.docs.map(d=>({...d.data(),code:d.id})); },
+  async setRoom(code,data){ code=code.toUpperCase();
+    if(!this.online){ const r=this.local.rooms[code]||(this.local.rooms[code]={info:{},students:{},board:{}}); Object.assign(r.info,data); this._saveLocal(); return; }
+    await this.fs.collection(ROOT).doc(code).set(data,{merge:true}); },
+  async deleteRoom(code){ if(!this.online){ delete this.local.rooms[code]; this._saveLocal(); return; }
+    for(const sub of ['students','board']){ const q=await this.fs.collection(ROOT).doc(code).collection(sub).get(); for(const d of q.docs) await d.ref.delete(); }
+    await this.fs.collection(ROOT).doc(code).delete(); },
+  watchRoom(code,cb){ if(!this.online){ const iv=setInterval(()=>{this.local=JSON.parse(localStorage.getItem('gkf_local')||'{"rooms":{}}'); this.getRoom(code).then(cb);},4000); this.getRoom(code).then(cb); return ()=>clearInterval(iv); }
+    return this.fs.collection(ROOT).doc(code.toUpperCase()).onSnapshot(d=>cb(d.exists?{...d.data(),code}:null),()=>{}); },
+  /* 학생 */
+  async getStudent(code,id){ if(!this.online){ const r=this.local.rooms[code]; return r&&r.students[id]||null; }
+    const d=await this.fs.collection(ROOT).doc(code).collection('students').doc(id).get(); return d.exists? d.data():null; },
+  async saveStudent(code,id,data){ if(!this.online){ const r=this.local.rooms[code]; if(!r) return; r.students[id]=Object.assign(r.students[id]||{},data); this._saveLocal(); return; }
+    await this.fs.collection(ROOT).doc(code).collection('students').doc(id).set(data,{merge:true}); },
+  async listStudents(code){ if(!this.online){ const r=this.local.rooms[code]; return r? Object.entries(r.students).map(([k,v])=>({...v,id:k})):[]; }
+    const q=await this.fs.collection(ROOT).doc(code).collection('students').get(); return q.docs.map(d=>({...d.data(),id:d.id})); },
+  async deleteStudent(code,id){ if(!this.online){ const r=this.local.rooms[code]; delete r.students[id]; delete r.board[id]; this._saveLocal(); return; }
+    await this.fs.collection(ROOT).doc(code).collection('students').doc(id).delete(); await this.fs.collection(ROOT).doc(code).collection('board').doc(id).delete(); },
+  async saveBoard(code,id,data){ if(!this.online){ const r=this.local.rooms[code]; if(!r) return; r.board[id]=data; this._saveLocal(); return; }
+    await this.fs.collection(ROOT).doc(code).collection('board').doc(id).set(data); },
+  async listBoard(code){ if(!this.online){ const r=this.local.rooms[code]; return r? Object.entries(r.board).map(([k,v])=>({...v,id:k})):[]; }
+    const q=await this.fs.collection(ROOT).doc(code).collection('board').get(); return q.docs.map(d=>({...d.data(),id:d.id})); }
+};
+
+/* ===== 날마다 다른 미니게임 ===== 모두 0~1 점수를 돌려줌 */
+/* 기계화: 선반 깎기 — 누르고 있으면 깊이 깎임, 빨간 선에서 떼기 */
+function lathe(p,fit){
+  return new Promise(res=>{
+    const N=3, tol=fit===2?14:fit===1?9:6, targets=[0,1,2].map(()=>35+Math.random()*40), depth=[0,0,0]; let cur=0, holding=false, raf, scores=[];
+    side(`<h2>🌀 선반 깎기</h2><p>재료가 빙글빙글 도는 동안 <b>버튼(또는 스페이스바)을 누르고 있으면</b> 날이 깎아 들어가요. <b style="color:#e9573f">빨간 선</b>에서 손을 떼요! (${N}군데)</p>
+     <div class="lathe">${[0,1,2].map(i=>`<div class="seg" id="sg${i}"><div class="stock"><i id="fl${i}"></i></div><div class="tg" style="top:${targets[i]}%"></div></div>`).join('')}</div>
+     <div style="text-align:center;margin-top:10px"><button class="btn" id="hold">누르고 있기 (스페이스)</button></div><p class="muted" id="lmsg">선반은 둥근 축·팽이·손잡이를 정밀하게 깎는 기계예요.</p>`);
+    const mark=()=>document.querySelectorAll('.lathe .seg').forEach((e,i)=>e.classList.toggle('on',i===cur));
+    mark(); timingActive=true;
+    const loop=()=>{ if(holding&&cur<N){ depth[cur]=Math.min(100,depth[cur]+0.9); $('#fl'+cur).style.height=depth[cur]+'%'; if(Math.random()<0.15)AU.sfx('blip'); } raf=requestAnimationFrame(loop); };
+    loop();
+    const down=()=>{ if(cur<N) holding=true; };
+    const up=()=>{ if(!holding) return; holding=false; const d=Math.abs(depth[cur]-targets[cur]); const sc=d<=tol?1:d<=tol*2?0.5:0; scores.push(sc);
+      AU.sfx(sc===1?'hit':sc?'click':'miss'); $('#lmsg').textContent=sc===1?'딱 맞게 깎았어요!':depth[cur]>targets[cur]?'앗, 너무 깊이 깎았어요!':'조금 덜 깎였어요.';
+      cur++; mark(); if(cur>=N){ cancelAnimationFrame(raf); cleanup(); setTimeout(()=>res(scores.reduce((a,b)=>a+b,0)/N),600);} };
+    const kd=e=>{if(e.key===' '){e.preventDefault();if(!e.repeat)down();}}, ku=e=>{if(e.key===' '){e.preventDefault();up();}};
+    const cleanup=()=>{timingActive=false;document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);};
+    document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
+    const b=$('#hold'); b.onpointerdown=down; b.onpointerup=up; b.onpointerleave=up;
+  });
+}
+/* 대량 생산: 사출 성형 온도 맞추기 — 누르면 데워지고, 떼면 식음 */
+function moldTemp(p,fit){
+  return new Promise(res=>{
+    const lo=fit===2?40:fit===1?45:48, hi=fit===2?70:fit===1?65:60, total=8; let t=30,v=0,inside=0,el=0,heat=false,last=performance.now(),raf;
+    side(`<h2>🏭 ${esc(p.n)} — 온도 맞추기</h2><p>플라스틱을 녹여 틀에 쏘아 넣어요. <b>누르고 있으면 데워지고</b>, 떼면 식어요. 바늘을 <b style="color:#3c9a4a">초록 칸</b> 안에 ${total}초 동안 지켜요!</p>
+     <div class="therm"><div class="tz" style="left:${lo}%;width:${hi-lo}%"></div><div class="tn" id="tn"></div><span class="tl">차가움(덜 채워짐)</span><span class="tr">뜨거움(탐·변형)</span></div>
+     <div class="timer"><i id="tb" style="width:100%"></i></div><div style="text-align:center;margin-top:10px"><button class="btn" id="hold">🔥 데우기 (스페이스)</button></div>
+     <p class="muted">대량 생산에서는 온도·압력 같은 공정 조건을 일정하게 지켜야 100개가 모두 같은 품질로 나와요.</p>`);
+    timingActive=true;
+    const loop=now=>{ const dt=Math.min(0.05,(now-last)/1000); last=now; el+=dt;
+      v+= (heat?55:-38)*dt; v*=0.92; t=Math.max(0,Math.min(100,t+v*dt*3+(Math.random()-0.5)*0.6));
+      if(t>=lo&&t<=hi) inside+=dt; $('#tn').style.left=t+'%'; $('#tn').classList.toggle('bad',t<lo||t>hi); $('#tb').style.width=Math.max(0,100-el/total*100)+'%';
+      if(el>=total){ cleanup(); const sc=Math.min(1,inside/total*1.15); AU.sfx(sc>0.7?'good':'bad'); setTimeout(()=>res(sc),300); return; }
+      raf=requestAnimationFrame(loop); };
+    raf=requestAnimationFrame(loop);
+    const kd=e=>{if(e.key===' '){e.preventDefault();heat=true;}}, ku=e=>{if(e.key===' '){e.preventDefault();heat=false;}};
+    const cleanup=()=>{timingActive=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);};
+    document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
+    const b=$('#hold'); b.onpointerdown=()=>heat=true; b.onpointerup=()=>heat=false; b.onpointerleave=()=>heat=false;
+  });
+}
+/* 스마트 공장: 센서 그래프에서 이상이 시작된 순간 찾기 */
+function sensorGraph(p,fit){
+  return new Promise(res=>{
+    const rounds=[{n:'진동 센서',u:'진동',c:'#2f80c9'},{n:'온도 센서',u:'온도',c:'#e9573f'}]; let r=0, ok=0;
+    const next=()=>{
+      if(r>=rounds.length){ AU.sfx(ok?'good':'bad'); return setTimeout(()=>res(ok/rounds.length*(fit===2?1:0.8)),500); }
+      const R=rounds[r], N=30, start=10+Math.floor(Math.random()*12), data=[];
+      for(let i=0;i<N;i++) data.push(40+Math.sin(i*1.3)*4+(Math.random()-0.5)*6+(i>=start?(i-start)*3.2:0));
+      side(`<h2>🤖 ${esc(p.n)} — 센서 데이터 읽기 (${r+1}/${rounds.length})</h2><p>${R.n} 그래프예요. 불량이 생기기 시작한 <b>이상 신호가 처음 나타난 순간</b>을 그래프에서 눌러요.</p>
+        <canvas id="sg" width="520" height="200" style="width:100%;background:#0f2a1f;border:3px solid var(--line);cursor:crosshair"></canvas><p class="muted" id="smsg">스마트 공장에서는 사람이 이런 데이터를 보고 원인을 찾아 공정을 고쳐요.</p>`);
+      const cv=$('#sg'), c=cv.getContext('2d'), X=i=>20+i*(480/(N-1)), Y=v=>190-v*1.6;
+      c.strokeStyle='#1f5a3f'; for(let y=20;y<200;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(520,y);c.stroke();}
+      c.strokeStyle='#ffd34d'; c.setLineDash([6,4]); c.beginPath(); c.moveTo(0,Y(62)); c.lineTo(520,Y(62)); c.stroke(); c.setLineDash([]);
+      c.fillStyle='#ffd34d'; c.font='12px sans-serif'; c.fillText('경고선',470,Y(62)-4);
+      c.strokeStyle=R.c; c.lineWidth=3; c.beginPath(); data.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v))); c.stroke();
+      data.forEach((v,i)=>{c.fillStyle='#6dfb6d';c.fillRect(X(i)-2,Y(v)-2,4,4);});
+      cv.onclick=e=>{ const b=cv.getBoundingClientRect(), x=(e.clientX-b.left)*520/b.width, i=Math.round((x-20)/(480/(N-1)));
+        const good=Math.abs(i-start)<=2; if(good) ok++; cv.onclick=null;
+        c.fillStyle=good?'rgba(109,251,109,.35)':'rgba(255,80,80,.35)'; c.fillRect(X(Math.max(0,i))-6,0,12,200);
+        c.fillStyle='rgba(255,211,77,.35)'; c.fillRect(X(start)-6,0,12,200);
+        $('#smsg').textContent=good?'정확해요! 이 순간부터 값이 꾸준히 올라가기 시작했어요.':'노란 칸이 이상이 시작된 순간이에요. 값이 계속 올라가기 시작한 곳을 찾아요.';
+        AU.sfx(good?'hit':'miss'); r++; setTimeout(next,1400); };
+    };
+    next();
+  });
+}
+/* 대량 생산 검사: 컨베이어 위로 지나가는 불량 집어내기 */
+function conveyorQC(o,m,N,defs,dk){
+  return new Promise(res=>{
+    side(`<h2>④ 품질 검사 — 컨베이어</h2><p>물건이 벨트 위로 지나가요. <b>불량품이 지나가기 전에 눌러서</b> 빼내요! (멀쩡한 걸 빼면 손해)</p>
+      <div class="belt" id="belt"></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="cleft">지나간 물건 0 / ${N}</span><button class="btn ghost" id="done">검사 끝</button></div>`);
+    const belt=$('#belt'), W=belt.clientWidth||500, marked=new Set(), items=[]; let spawned=0, gone=0, fin=false, last=performance.now(), nextSpawn=0, raf;
+    const speed=W/4.2;
+    const loop=now=>{ if(fin) return; const dt=Math.min(0.05,(now-last)/1000); last=now; nextSpawn-=dt;
+      if(nextSpawn<=0&&spawned<N){ const i=spawned++; nextSpawn=0.8; const b=document.createElement('button'); b.className='item';
+        const cv=document.createElement('canvas'); cv.width=16; cv.height=16; drawToy(cv.getContext('2d'),o.toy,0,0,16,m,dk[i]); b.appendChild(cv);
+        b.onclick=()=>{ if(marked.has(i)) return; marked.add(i); b.classList.add('mark'); AU.sfx(defs.has(i)?'hit':'miss'); };
+        belt.appendChild(b); items.push({b,x:-76}); }
+      for(const it of items){ if(it.done) continue; it.x+=speed*dt; it.b.style.left=it.x+'px';
+        if(it.x>W){ it.done=true; it.b.remove(); gone++; const cl=$('#cleft'); if(cl) cl.textContent=`지나간 물건 ${gone} / ${N}`; } }
+      if(gone>=N) return end();
+      raf=requestAnimationFrame(loop); };
+    const end=()=>{ if(fin) return; fin=true; cancelAnimationFrame(raf); res(marked); };
+    $('#done').onclick=end; raf=requestAnimationFrame(loop);
+  });
+}
+
+/* ===== 학생 화면 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DAY_TOPIC={1:'재료',2:'가공',3:'기계화',4:'대량 생산',5:'품질 관리',6:'환경',7:'스마트 공장·축제'};
+const EVENT_AT={1:'evening',2:'evening',3:'morning',4:'morning',5:'evening',6:'evening'};
+let S=null, ME=null, ROOM=null, unwatch=null, gateWake=null;
+const SC={npc:null,face:'kong_01_idle',night:false,dust:false,festival:false,empty:false,place:'shop',gomFace:'gomgom',totoFace:'toto',nyangFace:'nyangnyang',mood:null,ring:false,tape:false};
+
+/* ---------- 상태 ---------- */
+function freshRun(run){return {run,day:1,step:'morning',st:{...START},mech:0,flags:{},make:{},keys:{},log:[],pending:[],dayStart:null,endedRun:false};}
+function freshState(){return Object.assign({v:1,dex:{},lab:{},labDone:{},endings:[],stars:0,deco:[],decoOn:[],history:[],seenHelp:false},freshRun(1));}
+function startNewRun(){Object.assign(S,freshRun((S.run||1)+1));save(true);}
+
+/* ---------- 저장 ---------- */
+let saveT=null;
+function lsKey(){return 'gkf_state_'+(ME.preview?'preview':ME.code+'_'+ME.id);}
+function setSaveUI(s){const e=$('#save');if(e)e.textContent={wait:'곧 저장돼요',ok:'✔ 저장됨',err:'⚠ 저장 실패'}[s]||'';}
+function save(now){setSaveUI('wait');clearTimeout(saveT);saveT=setTimeout(doSave,now?20:1200);}
+async function doSave(){
+  localStorage.setItem(lsKey(),JSON.stringify(S));
+  if(ME.preview){setSaveUI('ok');return;}
+  try{await DB.saveStudent(ME.code,ME.id,{state:JSON.stringify(S),cls:ME.cls,num:ME.num,updatedAt:Date.now()});setSaveUI('ok');}
+  catch(e){console.warn(e);setSaveUI('err');}
+}
+async function saveBoard(){
+  if(ME.preview) return;
+  const b={shop:S.shop?S.shop.name:'',cls:ME.cls,num:ME.num,day:S.day,step:S.step,run:S.run,mech:S.mech,st:S.st,keys:S.keys,endings:S.endings,
+    runs:S.history.slice(-20).map(h=>({e:h.ending,k:h.keys})),stars:S.stars,updatedAt:Date.now()};
+  try{await DB.saveBoard(ME.code,ME.id,b);}catch(e){console.warn(e);}
+}
+
+/* ---------- 화면 공통 ---------- */
+function toast(t,ms=2200){const d=document.createElement('div');d.innerHTML=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),ms);}
+function side(html){$('#side').innerHTML=html;$('#side').scrollTop=0;}
+function modal(html){$('#modal').innerHTML=`<div class="box"><button class="x" onclick="closeModal()">✕</button>${html}</div>`;$('#modal').classList.remove('hide');}
+function closeModal(){$('#modal').classList.add('hide');$('#modal').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').classList.contains('hide'))closeModal();});
+$('#modal')?.addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function face(k){const c=CH[k];return c?`<img class="px" src="img/${c.img}.png" alt="">`:'';}
+
+function renderTop(){
+  if(!S) return;
+  $('#tday').textContent=`DAY ${S.day} / 7 · ${DAY_TOPIC[S.day]}`;
+  $('#tmech').textContent=`🏭 ${MECH[S.mech].n}`;
+  $('#tstats').innerHTML=STATS.map(s=>{const v=S.st[s.k];return `<div class="stat" title="${s.n} ${v}">${s.i}<span class="bar"><i class="${v<30?'low':''}" style="width:${v}%"></i></span><span>${v}</span></div>`}).join('');
+  $('#tmoney').innerHTML=`🪙 ${S.st.m} <span style="margin-left:6px">⭐ ${S.stars}</span>`;
+}
+function apply(eff,m){
+  const ch=[];
+  for(const k in (eff||{})){const old=S.st[k];S.st[k]=clamp(old+eff[k],0,100);const d=S.st[k]-old;if(d){const s=STATS.find(x=>x.k===k);ch.push(`${s.i}${s.n} <b class="delta ${d>0?'up':'dn'}">${d>0?'+':''}${d}</b>`);}}
+  if(m){S.st.m+=m;ch.push(`🪙 <b class="delta ${m>0?'up':'dn'}">${m>0?'+':''}${m}</b>`);}
+  if(ch.length){ toast(ch.join(' · ')); const sum=Object.values(eff||{}).reduce((a,b)=>a+b,0); AU.sfx(m>0&&sum>=0?'coin':sum>0?'good':sum<0?'bad':'click'); }
+  renderTop();
+}
+function addStars(n,why){S.stars+=n;toast(`⭐ +${n} ${why||''}`);renderTop();}
+function addDex(id,how){if(!S.dex[id]){S.dex[id]={how};addStars(STAR.newDex,'새 재료 도감!');}}
+
+/* ---------- 대화 상자 ---------- */
+let dlgResolve=null, typing=null;
+function say(who,text){
+  return new Promise(res=>{
+    const c=who&&CH[who];
+    if(who&&who.startsWith('kong')&&S&&S.shop&&S.shop.catchK) text=withCatch(text,S.shop.catchK);
+    if(who && !who.startsWith('kong') && !who.startsWith('gomgom') && !who.startsWith('toto') && !who.startsWith('nyang')) SC.npc=who;
+    if(who && who.startsWith('kong')) SC.face=CH[who].img;
+    if(who && who.startsWith('gomgom')) SC.gomFace=CH[who].img;
+    if(who && who.startsWith('toto')) SC.totoFace=CH[who].img;
+    if(who && who.startsWith('nyang')) SC.nyangFace=CH[who].img;
+    $('#dlg').innerHTML=`<div class="face ${c?'':'none'}">${c?face(who):''}</div><div><div class="nm">${c?esc(c.n):''}</div><div class="tx"></div></div><div class="more">▼ 클릭</div>`;
+    const tx=$('#dlg .tx'); let i=0; clearInterval(typing);
+    typing=setInterval(()=>{i+=2;tx.textContent=text.slice(0,i);if(i%6===0)AU.sfx('blip');if(i>=text.length){clearInterval(typing);typing=null;}},22);
+    dlgResolve=()=>{if(typing){clearInterval(typing);typing=null;tx.textContent=text;return;}dlgResolve=null;const mo=$('#dlg .more');if(mo)mo.remove();res();};
+  });
+}
+function narr(text){return say(null,text);}
+const NAME2KEY=Object.fromEntries(Object.entries(CH).filter(([k])=>!k.startsWith('kong_')).map(([k,v])=>[v.n,k]));
+NAME2KEY['할머니']='grandma';NAME2KEY['고슴도치']='hedgehog';NAME2KEY['여우']='fox';NAME2KEY['너구리']='raccoon';NAME2KEY['거북이']='turtle';NAME2KEY['엄마']='mom';
+async function sayReply(t){const m=t.match(/^([^:(]{1,10})(?:\([^)]*\))?:\s*(.*)$/);if(m&&NAME2KEY[m[1].trim()])return say(NAME2KEY[m[1].trim()],m[2].replace(/^"|"$/g,''));return narr(t);}
+document.addEventListener('click',e=>{if(e.target.closest('#dlg')&&dlgResolve)dlgResolve();});
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&dlgResolve&&$('#modal').classList.contains('hide')&&!timingActive&&document.activeElement.tagName!=='INPUT'){e.preventDefault();dlgResolve();}});
+function idleDlg(t){$('#dlg').innerHTML=`<div class="face">${face('kong')}</div><div><div class="nm">기가콩</div><div class="tx">${esc(t)}</div></div>`;}
+
+/* 오른쪽 선택지 */
+function choose(title,opts,extra=''){
+  return new Promise(res=>{
+    side(`<h2>${title}</h2>${extra}<div class="choices">${opts.map((o,i)=>`<button class="choice" data-i="${i}" ${o.disabled?'disabled':''}>${esc(o.t)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div>`);
+    $('#side').querySelectorAll('.choice').forEach(b=>b.onclick=()=>res(+b.dataset.i));
+  });
+}
+function waitBtn(html,label='다음 →',cls='btn'){return new Promise(res=>{side(html+`<div style="margin-top:12px;text-align:right"><button class="${cls}" id="nextBtn">${label}</button></div>`);$('#nextBtn').onclick=res;});}
+
+/* ---------- 장면 ---------- */
+function imgOf(k){return CH[k]?CH[k].img:k;}
+function sceneOpts(){
+  const chars=[], f=S?S.flags:{}, P=SC.place, npc=SC.npc&&CH[SC.npc]?CH[SC.npc].img:null;
+  const md=SC.mood, G=md==='happy'&&SC.gomFace==='gomgom'?'gomgom_happy':md==='worry'&&SC.gomFace==='gomgom'?'gomgom_sad':SC.gomFace,
+    TT=md==='happy'&&SC.totoFace==='toto'?'toto_happy':md==='worry'&&SC.totoFace==='toto'?'toto_worry':SC.totoFace,
+    NY=md==='happy'&&SC.nyangFace==='nyangnyang'?'nyang_happy':md==='worry'&&SC.nyangFace==='nyangnyang'?'nyang_worry':SC.nyangFace;
+  if(S&&!SC.empty){
+    if(P==='home'){ chars.push({img:npc||'grandma_phone',x:250,base:170}); }
+    else if(P==='hill'){ chars.push({img:imgOf(SC.face),x:70,bob:true}); if(npc) chars.push({img:npc,x:320,flip:true}); }
+    else if(P==='outside'){ if(SC.tape) chars.push({img:'raccoon_sly',x:300,base:176}); else { chars.push({img:imgOf(SC.face),x:150,base:178}); if(npc) chars.push({img:npc,x:250,flip:true,base:178}); } }
+    else if(P==='village'||P==='festival'){
+      if(!f.friendsLeft||P==='festival') chars.push({img:G,x:40,bob:true});
+      chars.push({img:TT,x:96,bob:true}); chars.push({img:imgOf(SC.face),x:192,bob:true}); chars.push({img:NY,x:288,flip:true,bob:true});
+      if(npc) chars.push({img:npc,x:346,flip:true});
+      if(P==='festival'&&f.bond>=2&&SC.npc!=='grandma') chars.push({img:'grandma_smile',x:240});
+    } else {
+      if(!f.friendsLeft) chars.push({img:G,x:70,bob:true});
+      chars.push({img:TT,x:122,bob:true});
+      chars.push({img:imgOf(SC.face),x:212,bob:true});
+      chars.push({img:NY,x:292,flip:true,bob:true});
+      if(npc) chars.push({img:npc,x:352,flip:true});
+    }
+  }
+  const e=S?S.st.e:60;
+  return {sign:S&&S.shop?S.shop.name:'콩콩 공방',signCol:S&&S.shop?S.shop.color:'#f2c230',place:P,mech:S?S.mech:0,deco:S?S.decoOn:[],chars,night:SC.night,dust:SC.dust,festival:SC.festival,empty:SC.empty,printer:S&&f.printer,gear:S&&f.gear,
+    waste:e<35?3:e<45?2:e<55?1:0,smog:S&&e<30&&S.mech>=2,signs:S&&(f.gear||f.safetyRules),jig:S&&f.jig,ring:SC.ring,tape:SC.tape,dirty:S&&e<45};
+}
+function setPlace(p){ if(SC.place===p) return Promise.resolve(); const cv=$('#scene'); cv.style.opacity=0; return new Promise(r=>setTimeout(()=>{SC.place=p;cv.style.opacity=1;r();},260)); }
+function dayCard(day){
+  AU.sfx('day');
+  return new Promise(res=>{ const d=document.createElement('div'); d.id='daycard';
+    d.innerHTML=`<div><div class="dc1">DAY ${day}</div><div class="dc2">${DAY_TOPIC[day]}</div><div class="dc3">${['','공방을 맡은 첫날','손끝으로 깎고 자르고','모터 소리가 울리다','같은 물건 100개','작은 금 하나','쌓여 가는 조각들','축제, 그리고 마지막 선택'][day]}</div></div>`;
+    $('#stage').appendChild(d); let done=false; const end=()=>{if(done)return;done=true;d.classList.add('out');setTimeout(()=>{d.remove();res();},400);};
+    d.onclick=end; setTimeout(end,2300); });
+}
+function bgmFor(){ if(SC.place==='festival') return 'festival'; if(SC.night||SC.place==='home'||SC.place==='outside') return 'night'; return 'day'; }
+function soundBtn(){ const on=AU.toggle(); $('#snd').textContent=on?'🔊':'🔇'; if(on){AU.track=null;AU.bgm(bgmFor());} }
+
+/* ---------- 진행 ---------- */
+function openDay(){if(ME.preview) return 7; if(!ROOM) return 7; const o=ROOM.open||{}; return o[ME.cls]??ROOM.defOpen??2;}
+function seq(day){
+  if(day===7) return ['morning','smart','mat','proc','join','qc','custom','crisis','result','festival','final'];
+  const s=['morning']; if(EVENT_AT[day]==='morning') s.push('evMain'); s.push('mat','proc'); if(day===3||day===5) s.push('crisis'); s.push('join'); if(day===4) s.push('div');
+  s.push('qc','result'); if(EVENT_AT[day]==='evening') s.push('evMain'); if(day===4||day===6) s.push('arc'); s.push('evSmall','night'); return s;
+}
+function advance(){const q=seq(S.day);S.step=q[q.indexOf(S.step)+1];save();}
+function order(){return (ORDERS[S.day]||[]).find(o=>o.id===S.make.order)||ORDERS[S.day][0];}
+function logMoment(title,text,who){S.log.push({d:S.day,title,text,who:who===null?null:(who||SC.npc),mech:S.mech,printer:!!S.flags.printer,face:imgOf(SC.face),place:SC.place,night:SC.night});}
+
+async function play(){
+  while(true){
+    renderTop();
+    if(S.step==='ending'){await showEnding();return;}
+    if(S.step==='morning'&&S.day>openDay()){await waitGate();continue;}
+    const fn=STEP[S.step]; if(!fn){S.step='morning';continue;}
+    await fn();
+  }
+}
+
+/* 선생님이 날짜를 열 때까지 */
+function waitGate(){
+  return new Promise(res=>{
+    SC.night=true;SC.npc=null;SC.face='kong_01_idle';
+    idleDlg('오늘은 여기까지! 선생님이 다음 날을 열어 주시면 이어서 할 수 있어.');
+    side(`<h2>🌙 ${S.day}일차는 아직 닫혀 있어요</h2>
+     <p>선생님이 <b>${S.day}일차</b>를 열면 자동으로 이어져요. 그동안 이런 걸 해 보세요!</p>
+     <div class="choices">
+      <button class="choice" onclick="openLab()">🧪 재료 실험실 <small>재료를 물에 담그고, 떨어뜨리고, 데워 보며 성질을 알아내요 (⭐ 별조각)</small></button>
+      <button class="choice" onclick="openDex()">📖 재료 도감 <small>지금까지 알아낸 재료 정리</small></button>
+      <button class="choice" onclick="openShop()">🎨 공방 꾸미기 <small>⭐ 별조각으로 공방을 꾸며요</small></button>
+      ${S.endings.length?'<button class="choice" onclick="openEndDex()">🏆 엔딩 도감</button><button class="choice" onclick="openClassStats()">📊 우리 반 엔딩 통계</button>':''}
+     </div>`);
+    gateWake=()=>{if(S.day<=openDay()){gateWake=null;SC.night=false;res();}};
+  });
+}
+
+const STEP={};
+
+/* ===== 아침: 주문 ===== */
+STEP.morning=async()=>{
+  SC.night=false;SC.festival=false;SC.empty=false;SC.npc=null;SC.face='kong_01_idle';SC.tape=false;SC.ring=false;
+  SC.gomFace='gomgom'; SC.totoFace='toto'; SC.nyangFace='nyangnyang'; SC.mood=null;
+  if(!S.dayStart){S.dayStart={...S.st};}
+  await setPlace('shop'); AU.bgm('day');
+  if(!S.make.card){ await dayCard(S.day); S.make.card=1; }
+  if(S.day===1&&!S.make.intro){await intro();S.make.intro=1;save();}
+  else await narr(`☀️ ${S.day}일째 아침. 오늘 배울 것: ${DAY_TOPIC[S.day]}`);
+  if(RACCOON_SCENES[S.day]&&RACCOON_SCENES[S.day].place==='hill'&&!S.make.rac){ await raccoonScene(S.day); S.make.rac=1; await setPlace('shop'); AU.bgm('day'); SC.npc=null; }
+  const news=S.pending.filter(p=>p.day<=S.day); S.pending=S.pending.filter(p=>p.day>S.day);
+  for(const n of news){ await say(n.who||'hedgehog','📮 '+n.t); if(n.why) await say('owl',n.why); apply(n.eff||{t:-5,q:-2}); }
+  if(!S.make.order) S.make.order=pick(ORDERS[S.day]).id;
+  const o=order();
+  if(S.day===7){await setPlace('festival');AU.bgm('festival');await narr('🎉 드디어 축제 날! 마을 광장에서 음악 소리가 들려와요. 오늘 오후까지 마지막 물건을 납품해야 해요!');await setPlace('shop');AU.bgm('day');}
+  await say(o.who,o.say);
+  await waitBtn(orderCard(o)+`<p class="muted">아래 단계를 차례로 해요: ① 재료 고르기 → ② 가공 → ③ 조립 → ④ 품질 검사</p>`,'🔨 제작 시작');
+  logMoment(`${S.day}일 주문`,`${CH[o.who].n}: "${o.n}" ${o.qty}개`,o.who);
+  advance();
+};
+function orderCard(o,extra=''){
+  return `<h2>📜 오늘의 주문</h2><div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="width:56px;height:56px;overflow:hidden;background:#f3e2c0;border:2px solid var(--line)">${face(o.who).replace('<img','<img style="height:90px;margin-left:-6px"')}</div>
+  <div><b style="font-size:17px">${esc(o.n)}</b> × ${o.qty}${o.custom?' + 맞춤 선물':''}<div class="muted">주문한 이: ${CH[o.who].n} · 하나에 ${o.price}🪙</div></div></div>
+  <div style="margin-top:8px"><b>조건</b> <span class="chips">${o.need.map(k=>`<span class="chip">${NEED_NAME[k]}</span>`).join('')}</span></div>${extra}</div>`;
+}
+function setupShop(){
+  return new Promise(res=>{
+    const sh=S.shop||{name:'콩콩 공방',color:'#f2c230',catchK:''}; let col=sh.color, ck=sh.catchK;
+    const draw=()=>{ side(`<h2>🏠 내 공방 꾸리기</h2><p>7일 동안 내가 맡을 공방이에요. 간판에 걸 이름을 정해요!</p>
+      <label>공방 이름 (8글자까지)</label><input id="sn" maxlength="8" value="${esc(sh.name)}" style="width:100%;padding:8px;font-size:17px;border:3px solid var(--line);border-radius:4px;font-family:inherit">
+      <div class="hint">예: 콩콩 공방, 뚝딱 제작소, 무지개 공방 · 친구가 보기에 기분 나쁜 이름은 안 돼요</div>
+      <h3>간판 색</h3><div class="swatch">${SIGN_COLORS.map(c=>`<button data-c="${c.k}" class="${c.k===col?'on':''}" style="background:${c.k}" title="${c.n}"></button>`).join('')}</div>
+      <h3>기가콩 말버릇</h3><div class="choices two">${CATCH.map(c=>`<button class="choice" data-k="${c.k}" style="${c.k===ck?'background:#ffe9b8':''}">${c.n}<small>${c.ex}</small></button>`).join('')}</div>
+      <div style="text-align:right;margin-top:10px"><button class="btn" id="go">이 공방으로 시작!</button></div>`);
+      $('#side').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sh.name=$('#sn').value;col=b.dataset.c;S.shop={...sh,color:col,catchK:ck};draw();});
+      $('#side').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.name=$('#sn').value;ck=b.dataset.k;S.shop={...sh,color:col,catchK:ck};draw();});
+      $('#sn').oninput=()=>{sh.name=$('#sn').value;S.shop={...sh,color:col,catchK:ck};};
+      $('#go').onclick=()=>{ const n=$('#sn').value.trim().slice(0,8)||'콩콩 공방'; S.shop={name:n,color:col,catchK:ck}; AU.sfx('good'); save(); res(); };
+    };
+    S.shop={...sh}; draw();
+  });
+}
+async function intro(){
+  SC.npc='grandma';
+  await say('grandma','아이고 허리야… 기가콩아, 할미가 허리를 다쳐서 이레(7일) 동안은 공방에 못 나오겠구나.');
+  await say('kong_joy','제가 할게요! 7일 동안 콩콩 공방을 맡을게요!');
+  await say('grandma','콩콩 공방은 장난감부터 냄비 손잡이까지 마을에 필요한 건 뭐든 만드는 곳이란다. 7일째에는 마을 축제가 있는데, 축제에 쓸 물건을 우리가 만들기로 약속했어.');
+  SC.npc='raccoon';
+  await say('raccoon','흠흠, 할머니. 이 공방 땅을 파시면 언덕 위에 번쩍번쩍한 큰 공장을 지어 드린다니까요.');
+  SC.npc='grandma';
+  await say('grandma','그 얘긴 나중에 하세. …기가콩, 이 공방이 어떤 공방이 될지는 이제 네 손에 달렸다. 새 공방장이니 간판도 새로 달렴.');
+  await narr('🏠 7일 동안 맡을 공방의 이름과 간판을 정해요.');
+  await setupShop();
+  await narr(`🔨 기가콩은 「${S.shop.name}」 간판을 공방 문 위에 걸었어요.`);
+  const ai=await choose('🗨️ 기가콩은 할머니께 뭐라고 대답할까?',KONG_ANSWER.map(a=>({t:a.t})));
+  const A=KONG_ANSWER[ai]; Object.assign(S.flags,A.set); if(A.bond) S.flags.bond=(S.flags.bond||0)+A.bond;
+  await say('kong_joy',A.t.replace(/"/g,''));
+  SC.npc='grandma_smile'; await say('grandma_smile',{keep:'허허, 든든하구나.',grow:'그래, 크게 꿈꾸렴.',new:'그래, 네 방식대로 해 보렴. 할미가 응원하마.'}[A.set.vow]);
+
+  SC.npc='owl';
+  await say('owl','안녕하세요, 부엉이 선생님이에요. 재료나 만드는 방법이 궁금하면 언제든 설명해 줄게요.');
+  await say('owl','위쪽 막대를 보세요. 🔧품질 ⏱️생산성 ⛑️안전 🌿환경 🤝마을 신뢰, 그리고 공방 살림 🪙이에요. 정답은 없어요. 여러분의 선택이 쌓여 공방의 미래(엔딩)가 정해져요!');
+}
+
+/* ===== 재료 고르기 ===== */
+function matCost(m,o){let c=Math.round(m.cost*o.qty*(o.qty<=6?2:o.qty<=40?0.5:0.2));if(S.flags.cheapPlastic&&m.cat==='plastic')c=Math.round(c/2);return c;}
+STEP.mat=()=>new Promise(res=>{
+  const o=order(); let cat=S.make.cat||'wood', sel=null;
+  SC.face='kong_think';
+  idleDlg(`${o.n}… 조건이 ${o.need.map(k=>NEED_NAME[k]).join(', ')}이니까 어떤 재료가 좋을까?`);
+  const draw=()=>{
+    side(`<h2>① 재료 고르기</h2><div class="chips">${o.need.map(k=>`<span class="chip">${NEED_NAME[k]}</span>`).join('')}<span class="chip">× ${o.qty}개</span></div>
+    <div class="tabs">${CATS.map(c=>`<button data-c="${c.k}" class="${c.k===cat?'on':''}">${c.i} ${c.n}</button>`).join('')}</div>
+    <div class="grid">${MATS.filter(m=>m.cat===cat).map(m=>`<button class="mat ${sel===m.id?'on':''}" data-m="${m.id}"><span class="cost">재료비 ${matCost(m,o)}🪙</span><b>${esc(m.n)}</b>${S.dex[m.id]?' <span class="badge">도감</span>':''}<br>${esc(m.d)}</button>`).join('')}</div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><button class="btn ghost" onclick="openDex()">📖 재료 도감</button>
+    <button class="btn" id="go" ${sel?'':'disabled'}>${sel?esc(MAT[sel].n)+'(으)로 결정':'재료를 골라요'}</button></div>`);
+    $('#side').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;S.make.cat=cat;draw();});
+    $('#side').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sel=b.dataset.m;draw();});
+    const g=$('#go'); if(g) g.onclick=async()=>{
+      g.disabled=true; const m=MAT[sel]; S.make.mat=sel; const c=matCost(m,o); apply(null,-c); addDex(sel,'used');
+      SC.face='kong_fix'; await say('kong_fix',`좋아, ${m.n}(으)로 만들어 보자! (재료비 ${c}🪙)`);
+      advance(); res();
+    };
+  };
+  draw();
+});
+
+/* ===== 가공 ===== */
+let timingActive=false;
+STEP.proc=()=>new Promise(res=>{
+  const m=MAT[S.make.mat];
+  idleDlg(`${m.n}을(를) 어떤 방법으로 가공할까? 재료에 맞는 방법을 골라야 해.`);
+  side(`<h2>② 가공 방법 고르기</h2><p class="muted">재료: <b>${esc(m.n)}</b> · 지금 공방: ${MECH[S.mech].n}</p>
+   <div class="choices two">${PROCS.map(p=>{const lock=p.mech>S.mech||(p.needPrinter&&!S.flags.printer);
+     return `<button class="choice proc" data-p="${p.id}" ${lock?'disabled':''}><span class="ic">${p.i}</span><span>${esc(p.n)}<small>${lock?'🔒 '+(p.needPrinter?'3D 프린터':MECH[p.mech].n+' 설비')+'가 필요해요':esc(p.d)+' · 하루 약 '+p.cap+'개'}</small></span></button>`}).join('')}</div>`);
+  $('#side').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
+    const p=PROCS.find(x=>x.id===b.dataset.p), fit=procFit(p,m); S.make.proc=p.id; S.make.pfit=fit;
+    if(fit===0){ await say('owl',`앗, ${p.n}은(는) ${m.n}에 맞지 않는 방법이에요. 해 볼 수는 있지만 시간이 오래 걸리고 모양이 엉망이 될 거예요.`); }
+    else if(fit===1){ await say('owl',`${p.n}(으)로도 할 수는 있지만, ${m.n}에 가장 알맞은 방법은 아니에요.`); }
+    SC.dust=true;
+    const t=p.mech===1?await lathe(p,fit):p.mech===2?await moldTemp(p,fit):p.mech===3?await sensorGraph(p,fit):await timing(p,fit); S.make.timing=t; SC.dust=false;
+    await safetyCheck(p);
+    advance(); res();
+  });
+});
+function timing(p,fit){
+  const hits=p.mech===0?3:p.mech===1?2:p.mech===2?1:0;
+  if(hits===0){ AU.sfx('machine'); return narr(`🤖 ${p.n}이(가) 설계대로 자동으로 가공했어요. 오차가 거의 없어요!`).then(()=>fit===2?1:0.6); }
+  return new Promise(res=>{
+    const zone=fit===2?22:fit===1?14:8; let got=[],pos=0,dir=1,zx=0,raf;
+    const newZone=()=>{zx=10+Math.random()*(80-zone);};
+    newZone();
+    side(`<h2>${p.i} ${esc(p.n)}</h2><p>움직이는 흰 막대가 <b style="color:#3c9a4a">초록 칸</b>에 들어왔을 때 <b>스페이스바</b>나 <b>[지금!]</b>을 눌러요. (${hits}번)</p>
+     <div class="timing"><div class="near"></div><div class="zone"></div><div class="cur"></div></div>
+     <div class="hits" id="hits">${'⬜'.repeat(hits)}</div><div style="text-align:center;margin-top:10px"><button class="btn" id="hit">지금! (스페이스)</button></div>
+     <p class="muted">${p.mech===0?'손 공구는 여러 번 정성껏! 느리지만 손맛이 있어요.':'기계는 빠르지만 정확하게 맞춰야 해요.'}</p>`);
+    const zEl=$('.timing .zone'),nEl=$('.timing .near'),cEl=$('.timing .cur');
+    const place=()=>{zEl.style.left=zx+'%';zEl.style.width=zone+'%';nEl.style.left=(zx-6)+'%';nEl.style.width=(zone+12)+'%';};
+    place(); timingActive=true;
+    const speed=p.mech===0?1.1:1.5;
+    const step=()=>{pos+=dir*speed;if(pos>=100||pos<=0)dir*=-1;cEl.style.left=`calc(${pos}% - 3px)`;raf=requestAnimationFrame(step);};
+    step();
+    const hit=()=>{
+      const v=(pos>=zx&&pos<=zx+zone)?1:(pos>=zx-6&&pos<=zx+zone+6)?0.5:0; got.push(v); AU.sfx(v?(p.mech>=1?'machine':'saw'):'miss');
+      $('#hits').innerHTML=got.map(g=>g===1?'🟩':g?'🟨':'🟥').join('')+'⬜'.repeat(hits-got.length);
+      if(got.length>=hits){cancelAnimationFrame(raf);timingActive=false;document.removeEventListener('keydown',kh);
+        const sc=got.reduce((a,b)=>a+b,0)/hits; setTimeout(()=>res(sc),400);} else {newZone();place();}
+    };
+    const kh=e=>{if(e.key===' '){e.preventDefault();hit();}};
+    document.addEventListener('keydown',kh); $('#hit').onclick=hit;
+  });
+}
+async function safetyCheck(p){
+  const f=S.flags; let risk=0;
+  if(p.mech>=1&&!f.gear) risk=0.28+(f.riskTalk?0.1:0)-(f.safetyRules?0.1:0)+(f.allNightToday?0.15:0);
+  else if(f.allNightToday) risk=0.2;
+  if(f.gear&&p.mech>=1) risk=0.03;
+  if(Math.random()<risk){
+    f.accidents=(f.accidents||0)+1; SC.npc='turtle';
+    await say('gomgom','으악! 파편이 튀어서 팔을 긁혔어…');
+    await say('turtle',f.gear?'안전 장비 덕분에 크게 안 다쳤어요. 그래도 잠깐 쉬어요.':'보안경·장갑 없이 기계를 쓰면 이렇게 다칠 수 있어요. 기계화될수록 안전 장비와 수칙이 꼭 필요해요.');
+    SC.mood='worry'; apply({s:-12,t:-4}); logMoment('작업장 사고','곰곰이 작업 중 다쳤어요.','turtle');
+  } else if(p.mech>=1&&f.gear&&!f.gearPraised){ f.gearPraised=1; await say('turtle','보안경과 장갑을 끼고 기계를 쓰니 든든하네요!'); apply({s:2}); }
+}
+
+/* ===== 조립 ===== */
+STEP.join=()=>new Promise(res=>{
+  const m=MAT[S.make.mat];
+  idleDlg('이제 부품을 붙여서 완성하자. 재료에 따라 붙이는 방법도 달라.');
+  side(`<h2>③ 조립(붙이기) 방법</h2><p class="muted">재료: <b>${esc(m.n)}</b></p><div class="choices two">${JOINS.map(j=>`<button class="choice proc" data-j="${j.id}"><span class="ic">${j.i}</span><span>${esc(j.n)}</span></button>`).join('')}</div>`);
+  $('#side').querySelectorAll('[data-j]').forEach(b=>b.onclick=async()=>{
+    const j=JOINS.find(x=>x.id===b.dataset.j), fit=joinFit(j,m); S.make.join=j.id; S.make.jfit=fit;
+    const why=JOIN_WHY[j.id+':'+m.id]||JOIN_WHY[j.id+':'+m.cat]||(j.id==='weld'&&m.kind==='set'?JOIN_WHY['weld:melamine']:null);
+    if(fit===0) await say('owl',why||`${j.n}은(는) ${m.n}에 잘 맞지 않아요. 금방 떨어질 수 있어요.`);
+    else if(fit===2) await say('kong_thumb',`${j.n}! ${m.n}에 딱이야.`);
+    else await narr(`${j.n}(으)로 붙였어요. 그럭저럭 단단해요.`);
+    advance(); res();
+  });
+});
+
+/* ===== 4일차 분업 ===== */
+STEP.div=()=>new Promise(res=>{
+  const as={};
+  idleDlg('같은 물건을 많이 만들려면 일을 나눠야 해. 친구들을 어디에 둘까?');
+  const draw=()=>{
+    side(`<h2>🧩 분업 배치</h2><p>세 친구를 각 작업대에 한 명씩 배치해요. 친구마다 잘하는 일이 달라요.</p>
+     ${WORKERS.map(w=>`<div class="card" style="display:flex;gap:8px;align-items:center"><div style="width:44px;height:44px;overflow:hidden">${face(w.k).replace('<img','<img style="height:70px;margin-left:-6px"')}</div><div style="flex:1"><b>${CH[w.k].n}</b><div class="muted">${w.d}</div></div>
+       <select data-w="${w.k}" style="font-size:14px;padding:4px"><option value="">-- 작업대 --</option>${STATIONS.map(s=>`<option value="${s.k}" ${as[w.k]===s.k?'selected':''}>${s.i} ${s.n}</option>`).join('')}</select></div>`).join('')}
+     <div style="text-align:right"><button class="btn" id="go" ${Object.keys(as).length===3&&new Set(Object.values(as)).size===3?'':'disabled'}>배치 완료</button></div>`);
+    $('#side').querySelectorAll('select').forEach(s=>s.onchange=()=>{as[s.dataset.w]=s.value;if(!s.value)delete as[s.dataset.w];draw();});
+    const g=$('#go'); if(g) g.onclick=async()=>{
+      const match=STATIONS.filter(s=>as[s.best]===s.k).length; S.make.div=match;
+      await say('owl',match===3?'완벽해요! 각자 잘하는 일을 맡으니 빠르고 정확해요. 이것이 분업의 힘이에요.':match>=1?'괜찮아요. 하지만 친구들의 장점을 더 살릴 수 있을 것 같아요. (곰곰: 힘 → 자르기, 토토: 빠름 → 조립, 냥냥: 꼼꼼 → 검사)':'음… 친구들이 서툰 일을 맡았네요. 분업은 각자의 장점에 맞게 나눌 때 효과가 커요.');
+      advance(); res();
+    };
+  };
+  draw();
+});
+
+/* ===== 품질 검사 ===== */
+STEP.qc=()=>new Promise(res=>{
+  const m=MAT[S.make.mat], o=order();
+  const matFit=o.need.reduce((a,k)=>a+needScore(k,m),0)/o.need.length/5;
+  const pre=0.5*matFit+0.3*((S.make.pfit/2)*0.6+S.make.timing*0.4)+0.2*(S.make.jfit/2);
+  const N=[8,12,16,16][S.mech], nDef=clamp(Math.round((1-pre)*N*0.55)+1,1,Math.floor(N/2));
+  const defs=new Set(); while(defs.size<nDef) defs.add(Math.floor(Math.random()*N));
+  const kinds=['crack','chip','color','bent'], dk={}; defs.forEach(i=>dk[i]=pick(kinds));
+  const sensor=S.mech>=3, total=(S.flags.qcStep?22:15)+(sensor?5:0);
+  const marked=new Set(sensor?[...defs]:[]);
+  const pr=PROCS.find(x=>x.id===S.make.proc);
+  if(!sensor&&pr&&pr.mech===2){ SC.face='kong_think'; idleDlg('컨베이어 위로 물건이 쏟아져 나와! 불량을 놓치지 마!');
+    conveyorQC(o,m,N,defs,dk).then(mk=>{ marked.clear(); mk.forEach(i=>marked.add(i)); finish(); }); }
+  else {
+  SC.face='kong_think';
+  idleDlg(sensor?'센서가 불량으로 보이는 걸 찾아 줬어. 확인만 하면 돼!':'불량품을 찾아서 눌러 빼내자! 금 간 것, 깨진 것, 색이 이상한 것, 휜 것!');
+  side(`<h2>④ 품질 검사 ${sensor?'<span class="badge">🤖 센서 검사</span>':''}</h2><p>불량품을 눌러 ✖ 표시하고 <b>검사 끝</b>을 눌러요. 멀쩡한 걸 빼면 손해예요!</p>
+    <div class="timer"><i id="tbar" style="width:100%"></i></div><div class="qc" id="qcg"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="tleft"></span><button class="btn" id="done">검사 끝</button></div>`);
+  const g=$('#qcg');
+  for(let i=0;i<N;i++){
+    const b=document.createElement('button'); if(marked.has(i)){b.classList.add('mark');b.classList.add('sensor');}
+    const cv=document.createElement('canvas'); cv.width=16;cv.height=16; drawToy(cv.getContext('2d'),o.toy,0,0,16,m,dk[i]); b.appendChild(cv);
+    b.onclick=()=>{if(marked.has(i)){marked.delete(i);b.classList.remove('mark','sensor');}else{marked.add(i);b.classList.add('mark');}};
+    g.appendChild(b);
+  }
+  var iv=null; let left=total; iv=setInterval(()=>{left-=0.25;$('#tbar').style.width=(left/total*100)+'%';$('#tleft').textContent=`남은 시간 ${Math.ceil(left)}초`;if(left<=0)finish();},250);
+  async function finish(){ if(finish.done)return; finish.done=true; if(iv)clearInterval(iv);
+    let found=0,falseRm=0; marked.forEach(i=>defs.has(i)?found++:falseRm++); const missed=nDef-found;
+    S.make.qc={n:N,nDef,found,missed,falseRm};
+    if(missed===0&&falseRm===0) addStars(STAR.qcPerfect,'완벽한 검사!');
+    await say('owl',`불량 ${nDef}개 중 ${found}개를 찾았어요.${missed?` ${missed}개는 그대로 손님께 갈 거예요.`:''}${falseRm?` 멀쩡한 물건 ${falseRm}개를 잘못 뺐어요.`:''}`);
+    advance(); res();
+  }
+  $('#done').onclick=finish;
+  }
+});
+
+/* ===== 제한 시간 위기 ===== */
+function chooseTimed(title,opts,sec,def){
+  return new Promise(res=>{
+    side(`<div class="crisis" style="padding:10px"><h2>${title}</h2><div class="cbar"><i id="cb" style="width:100%"></i></div><p id="csec" class="muted"></p><div class="choices">${opts.map((o,i)=>`<button class="choice" data-i="${i}" ${o.disabled?'disabled':''}>${esc(o.t)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</button>`).join('')}</div></div>`);
+    const t0=performance.now(); let done=false;
+    const fin=(i,late)=>{ if(done)return; done=true; clearInterval(iv); res({i,late}); };
+    const iv=setInterval(()=>{const l=sec-(performance.now()-t0)/1000; const cb=$('#cb'); if(cb)cb.style.width=Math.max(0,l/sec*100)+'%'; const cs=$('#csec'); if(cs)cs.textContent=`⏳ ${Math.ceil(Math.max(0,l))}초 안에 골라요! (안 고르면: ${opts[def].t})`; AU.sfx('blip'); if(l<=0) fin(def,true);},500);
+    $('#side').querySelectorAll('.choice').forEach(b=>b.onclick=()=>fin(+b.dataset.i,false));
+  });
+}
+STEP.crisis=async()=>{
+  const C=CRISIS[S.day]; if(!C||!C.when(S)||S.make.crisis){advance();return;}
+  const hand=S.day===3&&S.mech<1, list=hand?C.handChoices:C.choices;
+  if(hand&&!S.flags.allNightToday){advance();return;}
+  $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),1300);
+  AU.bgm('tension'); AU.sfx('bad'); SC.mood='worry';
+  await say(C.who,hand?C.textHand:C.text);
+  const r=await chooseTimed(`🚨 ${C.title}`,list.map(c=>({t:c.t,disabled:c.need&&!c.need(S),sub:c.need&&!c.need(S)?'곰곰이 공방에 없어요':''})),C.sec,C.def);
+  const c=list[r.i]; S.make.crisis=1;
+  if(r.late) await narr('⌛ 시간 안에 결정하지 못했어요…');
+  apply(c.eff,c.m); if(c.accident){ S.flags.accidents=(S.flags.accidents||0)+1; }
+  await sayReply(c.reply); await say('owl',C.owl);
+  logMoment(C.title,`→ ${c.t}${r.late?' (시간 초과)':''}`,C.who);
+  SC.mood=null; AU.bgm(bgmFor()); advance();
+};
+
+/* ===== 7일차 맞춤 생산 ===== */
+STEP.custom=async()=>{
+  if(!S.flags.printer){ await narr('맞춤 선물은 3D 프린터가 없어서 손으로 하나하나 다듬었어요. 시간이 꽤 걸렸어요.'); apply({p:-3}); advance(); return; }
+  const elders=[{n:'곰 할아버지',hand:21},{n:'토끼 할머니',hand:15},{n:'사슴 할아버지',hand:18}];
+  const sizes=[{k:'S',d:'손 길이 16cm 이하'},{k:'M',d:'손 길이 17~19cm'},{k:'L',d:'손 길이 20cm 이상'}];
+  const right=h=>h<=16?'S':h<=19?'M':'L';
+  let ok=0;
+  for(const e of elders){
+    await say('owl',`3D 프린터로 ${e.n}의 손에 꼭 맞는 컵 손잡이를 만들어요. 손 길이를 재 보니 ${e.hand}cm예요.`);
+    const i=await choose(`🖨️ ${e.n} 맞춤 손잡이 크기`,sizes.map(s=>({t:`${s.k} 크기`,sub:s.d})));
+    if(sizes[i].k===right(e.hand)){ok++;await narr(`📏 딱 맞아요! ${e.n}께서 활짝 웃으셨어요.`);} else await narr(`조금 ${sizes[i].k<right(e.hand)?'작아요':'커요'}… 다시 뽑느라 재료가 들었어요.`);
+  }
+  S.flags.customDone=ok>=2; apply({t:ok*3,q:ok>=2?3:0});
+  await say('owl','틀 없이 한 사람 한 사람에게 맞춘 물건을 만드는 것, 이것이 3D 프린터를 이용한 맞춤 생산이에요.');
+  logMoment('맞춤 생산',`3D 프린터로 맞춤 손잡이 ${ok}개 성공`,'owl');
+  advance();
+};
+
+/* ===== 결과 ===== */
+function capacity(){
+  const f=S.flags, pr=PROCS.find(p=>p.id===S.make.proc); let c=pr?pr.cap:8;
+  if(pr&&pr.mech<2&&f.division) c=Math.round(c*1.6);
+  if(f.toto&&pr&&pr.mech<2) c+=3;
+  if(S.make.div!=null) c=Math.round(c*(0.8+0.15*S.make.div));
+  if(f.allNightToday) c+=15;
+  if(S.make.pfit===0) c=Math.round(c/2);
+  c=Math.round(c*(0.85+S.st.p/333));
+  return Math.max(2,c);
+}
+STEP.result=async()=>{
+  const m=MAT[S.make.mat], o=order(), k=S.make;
+  const qty=k.qtyOverride||o.qty;
+  const needs=o.need.map(n=>({n,v:needScore(n,m)}));
+  const matFit=needs.reduce((a,b)=>a+b.v,0)/needs.length/5;
+  const procQ=(k.pfit/2)*0.6+k.timing*0.4, joinN=k.jfit/2;
+  let qRaw=0.45*matFit+0.3*procQ+0.25*joinN; if(S.flags.cheapPlastic&&m.cat==='plastic') qRaw-=0.08; qRaw=clamp(qRaw,0,1);
+  const cap=capacity(), made=Math.min(qty,cap), shipped=Math.max(0,made-Math.round(made*k.qc.falseRm/k.qc.n));
+  const ratio=made/qty, prem=S.mech===0?1.3:1;
+  const revenue=Math.round(shipped*o.price*(0.6+0.6*qRaw)*prem);
+  const eco=(m.eco?5:0)+(m.cat==='plastic'&&!m.eco?-2:0)+(S.mech>=2&&!S.flags.recycleSys?-3:0)+(S.flags.quiet?1:0);
+  const eff={q:Math.round((qRaw-0.55)*24)-k.qc.missed*2,p:Math.round((ratio-0.7)*15)+S.mech*2,t:Math.round((ratio-0.8)*12+(qRaw-0.5)*8),e:eco};
+  const before={...S.st};
+  apply(eff,revenue);
+  if(ratio>=0.8) S.flags.delivered=(S.flags.delivered||0)+1;
+  const tr=materialTrouble(o,m);
+  tr.slice(0,2).forEach(x=>S.pending.push({day:S.day+1,who:o.who,t:x.t,why:x.why,eff:{t:-4,q:-2}}));
+  if(k.qc.missed>0) S.pending.push({day:S.day+1,who:o.who,t:`${o.n} 중에 불량품 ${k.qc.missed}개가 섞여 있었대요.`,why:'검사에서 놓친 불량은 손님에게 가서 믿음을 떨어뜨려요. 검사 기준과 꼼꼼함이 중요해요.',eff:{t:-Math.min(4,k.qc.missed)}});
+  if(S.day===7&&tr.length){ apply({t:-3*Math.min(2,tr.length)}); }
+  const best=MATS.map(x=>({x,v:o.need.reduce((a,n)=>a+needScore(n,x),0)/o.need.length})).sort((a,b)=>b.v-a.v).slice(0,3);
+  const stars='★'.repeat(Math.round(qRaw*5))+'☆'.repeat(5-Math.round(qRaw*5));
+  logMoment(`${S.day}일 납품`,`${m.n}(으)로 ${o.n} ${made}/${qty}개 · 품질 ${stars}`,o.who);
+  SC.face=qRaw>0.7?'kong_joy':qRaw>0.45?'kong_01_idle':'kong_shock'; SC.mood=qRaw>0.7&&made>=qty*0.8?'happy':qRaw<0.45||made<qty*0.6?'worry':null;
+  const rows=[['만든 개수',`${made} / ${qty}개 ${made<qty?'<b class="delta dn">(모자람)</b>':''}`],['품질',`<span class="stars">${stars}</span>`],['재료',esc(m.n)],
+    ['가공·조립',`${PROCS.find(p=>p.id===k.proc).n} · ${JOINS.find(j=>j.id===k.join).n}`],['판매 수입',`+${revenue}🪙 ${prem>1?'(수제 프리미엄 ×1.3)':''}`]];
+  await waitBtn(`<h2>📦 오늘의 납품 결과</h2><div class="card">${rows.map(r=>`<div class="res-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
+    <h3>조건별 재료 점수</h3><div class="chips">${needs.map(x=>`<span class="chip ${x.v>=4?'ok':x.v<=2?'bad':''}">${NEED_NAME[x.n]} ${'●'.repeat(x.v)}${'○'.repeat(5-x.v)}</span>`).join('')}</div>
+    <h3>💡 이 주문에 잘 맞는 재료 TOP 3</h3><div class="chips">${best.map(b=>`<span class="chip">${esc(b.x.n)}</span>`).join('')}</div>`,'계속 →');
+  if(matFit>=0.8) await say('owl',`${m.n}은(는) 이 주문에 아주 잘 맞는 재료였어요!`);
+  else { const weak=needs.filter(x=>x.v<=2).map(x=>NEED_NAME[x.n]); await say('owl',weak.length?`${m.n}은(는) '${weak.join("', '")}' 조건에 약해요. 어떤 일이 생길지 내일 아침 소식을 기다려 봐요.`:`${m.n}도 나쁘지 않았지만, 더 잘 맞는 재료가 있었어요.`); }
+  if(made<qty) await say(o.who,`${qty}개를 부탁했는데 ${made}개뿐이네요… ${S.mech===0?'손으로 만들어서 그렇군요.':''}`);
+  advance();
+};
+
+/* ===== 사건 ===== */
+async function runEvent(ev,title){
+  SC.npc=ev.who; const tense=['raccoon','raccoon_sly','fox'].includes(ev.who); if(tense) AU.bgm('tension');
+  for(const t of ev.text) await say(ev.who,t);
+  const opts=ev.choices.map(c=>({t:c.t+(c.m?` (${c.m>0?'+':''}${c.m}🪙)`:''),sub:c.need&&!c.need(S)?(c.needTxt||'🪙 살림이 모자라요'):'',disabled:c.need&&!c.need(S)}));
+  const i=await choose(`🌗 ${title||ev.title}`,opts,`<p class="muted">정답은 없어요. 공방장인 내가 정해요.</p>`);
+  const c=ev.choices[i]; AU.sfx('click');
+  if(c.set){ for(const k in c.set){ if(k==='mech') S.mech=Math.max(S.mech,c.set.mech); else S.flags[k]=c.set[k]; } }
+  if(c.bond) S.flags.bond=(S.flags.bond||0)+c.bond;
+  if(c.key) S.keys[c.key[0]]=c.key[1];
+  apply(c.eff,c.m);
+  if(c.reply) await sayReply(c.reply);
+  if(c.owl) await say('owl',c.owl);
+  logMoment(ev.title||title,`→ ${c.t}`,ev.who);
+  if(tense) AU.bgm(bgmFor());
+  SC.totoFace='toto'; SC.nyangFace='nyangnyang';
+  return c;
+}
+STEP.evMain=async()=>{
+  const ev=MAIN_EVENTS[S.day];
+  if(EVENT_AT[S.day]==='evening'){SC.night=false;await narr('🌆 저녁, 공방에 손님이 찾아왔어요.');}
+  const c=await runEvent(ev);
+  if(S.day===3){ if(c.key[1]==='night') S.flags.allNightToday=true; if(c.key[1]==='reduce'){ S.make.qtyOverride=15; } }
+  advance();
+};
+STEP.evSmall=async()=>{
+  const pool=SMALL_EVENTS[S.day]; if(!pool){advance();return;}
+  if(!S.make.small) S.make.small=pick(pool).id;
+  const ev=pool.find(e=>e.id===S.make.small);
+  await runEvent(ev,'작은 사건');
+  advance();
+};
+STEP.smart=async()=>{ await runEvent(SMART_OFFER); advance(); };
+
+/* ===== 인물 이야기 ===== */
+STEP.arc=async()=>{
+  await narr('🌆 저녁, 하루 일이 끝나 갈 무렵…');
+  if(S.day===4){
+    const ev={...GOMGOM_D4}; if(S.mech<2&&!S.flags.division) ev.text=GOMGOM_D4.textHand; else if(S.mech<2) ev.text=GOMGOM_D4.textHand;
+    SC.gomFace='gomgom_sad';
+    const c=await runEvent(ev);
+    SC.gomFace=S.flags.friendsLeft?'gomgom':'gomgom_happy';
+  } else if(S.day===6){
+    if(S.flags.friendsLeft){ SC.gomFace='gomgom_sad'; const c=await runEvent(GOMGOM_D6_LEFT); SC.gomFace=S.flags.friendsLeft?'gomgom':'gomgom_happy'; }
+    else { SC.gomFace='gomgom_happy'; await runEvent(GOMGOM_D6_KEPT); }
+  }
+  SC.npc=null; advance();
+};
+async function raccoonScene(d){
+  const R=RACCOON_SCENES[d]; await setPlace(R.place); AU.bgm('tension');
+  if(R.place==='outside'){ SC.night=true; SC.tape=true; }
+  SC.npc='raccoon_sly';
+  for(const l of R.lines){ if(l.startsWith('너구리:')) await say('raccoon_sly',l.slice(4).trim()); else await narr(l); }
+  logMoment(d===2?'수상한 줄자':'언덕 위 공장',d===2?'너구리가 밤에 공방 땅을 재고 있었어요.':'언덕 위에 너구리의 큰 공장 공사가 시작됐어요.','raccoon_sly');
+  SC.tape=false;
+}
+async function grandmaCall(d){
+  const G=GRANDMA_CALL[d]; if(!G) return;
+  await setPlace('outside'); SC.night=true; SC.npc=null; SC.face='kong_phone'; AU.bgm('night');
+  SC.ring=true; AU.sfx('phone'); await narr('따르릉, 따르릉… 할머니께 전화가 왔어요.');
+  await setPlace('home'); SC.npc='grandma_phone';
+  for(const l of G.lines(S)) await say('grandma_phone',l);
+  SC.ring=false;
+  if(G.ask){
+    const i=await choose(`📞 ${G.ask.q}`,G.ask.opts.map(o=>({t:o.t})));
+    const o=G.ask.opts[i]; if(o.bond) S.flags.bond=(S.flags.bond||0)+o.bond;
+    SC.npc='grandma_smile'; await say('grandma_smile',o.reply);
+  }
+  await say('kong_phone','네, 할머니. 안녕히 주무세요!');
+}
+function nightCost(){
+  const f=S.flags, n=3-(f.friendsLeft?1:0);
+  return {wage:n*10,n,upkeep:[0,20,40,60][S.mech]};
+}
+STEP.night=async()=>{
+  SC.night=true; SC.npc=null; SC.face='kong_01_idle';
+  await setPlace('shop'); AU.bgm('night');
+  const cost=nightCost();
+  if(!S.make.paid){ apply(null,-(cost.wage+cost.upkeep)); S.make.paid=1; }
+  const d=S.dayStart||S.st;
+  const rows=STATS.map(s=>{const v=S.st[s.k]-d[s.k];return `<div class="res-row"><span>${s.i} ${s.n}</span><span>${S.st[s.k]} <b class="delta ${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v||''}</b></span></div>`}).join('');
+  const dm=S.st.m-d.m;
+  await narr(`🌙 ${S.day}일째 밤. 친구들 일당(${cost.n}명 × 10🪙)${cost.upkeep?`과 기계 전기·관리비 ${cost.upkeep}🪙`:''}을 치르고 공방 불을 껐어요.`);
+  await waitBtn(`<h2>🌙 ${S.day}일째 정리</h2><div class="card">${rows}<div class="res-row"><span>🪙 살림</span><span>${S.st.m} <b class="delta ${dm>=0?'up':'dn'}">${dm>=0?'+':''}${dm}</b></span></div>
+    <div class="res-row muted"><span>나간 돈</span><span>일당 ${cost.wage} · 기계 ${cost.upkeep}</span></div></div>`,'🌙 밤 이야기 보기');
+  if(RACCOON_SCENES[S.day]&&RACCOON_SCENES[S.day].place==='outside'&&!S.make.rac){ await raccoonScene(S.day); S.make.rac=1; }
+  if(!S.make.call){ await grandmaCall(S.day); S.make.call=1; save(); }
+  await diary();
+  addStars(STAR.day,`${S.day}일 마침`);
+  S.day++; S.step='morning'; S.make={}; S.dayStart=null; S.flags.allNightToday=false; SC.face='kong_01_idle'; save(true); saveBoard();
+};
+async function diary(){
+  await setPlace('shop'); SC.night=true; SC.npc=null; SC.face='kong_diary';
+  const today=S.log.filter(x=>x.d===S.day), pickMoment=today.filter(x=>x.text.startsWith('→')).pop();
+  const made=today.find(x=>x.title.endsWith('납품'));
+  const lean=diaryLean(S);
+  const lines=[`${S.day}일째. ${made?made.text.split(' · ')[0]+'.':''}`, pickMoment?`오늘 「${pickMoment.title}」에서 나는 '${pickMoment.text.slice(2)}'(을)를 골랐다.`:'', diaryFeel(S.st), DIARY_LEAN[lean]||''].filter(Boolean);
+  await narr('✏️ 기가콩은 잠들기 전에 공방 일기를 썼어요.');
+  await waitBtn(`<h2>📔 기가콩의 공방 일기</h2><div class="diary">${lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>
+    <p class="muted">🔭 ${({1:'내일은 재료를 자르고 깎는 가공을 배워요.',2:'내일은 주문이 폭주한대요!',3:'내일은 같은 물건을 100개나 만들어야 해요.',4:'내일은 품질 관리. 작은 금 하나가 문제가 될지도.',5:'내일은 쌓인 톱밥과 플라스틱 조각이 문제예요.',6:'내일은 드디어 축제 날! 그리고 너구리의 마지막 제안이…'})[S.day]}</p>`,'😴 잠자고 다음 날로','btn blue');
+  logMoment(`${S.day}일 일기`,DIARY_LEAN[lean]||diaryFeel(S.st),null);
+}
+
+/* ===== 7일: 축제와 마지막 선택 ===== */
+STEP.festival=async()=>{
+  await setPlace('festival'); SC.festival=true; SC.night=false; SC.npc=null; SC.mood=S.st.t>=50?'happy':null; AU.bgm('festival');
+  const st=S.st, f=S.flags;
+  await narr('🎊 마을 축제가 한창이에요! 공방에서 7일 동안 만든 물건들이 광장 곳곳에 놓였어요.');
+  await narr('🦆 물놀이장엔 오리 배, 🚲 퍼레이드엔 자전거, 🍲 먹거리 부스엔 냄비, 🌸 길가엔 바람개비…');
+  if(st.q>=60) await say('hedgehog','공방 물건이 정말 튼튼하고 예쁘대요! 다들 어디서 샀냐고 물어봐요.');
+  else await say('hedgehog','음… 몇몇 물건은 벌써 고장 났다는 손님이 있었어요.');
+  if(st.e>=65) await say('dog','공방 덕분에 쓰레기도 줄고 조용해졌어요, 멍!');
+  else if(st.e<40) await say('dog','축제는 좋은데… 공방 뒤쪽 쓰레기 더미는 어떻게 하실 거예요?');
+  if(f.friendsLeft){ SC.gomFace='gomgom_sad'; await say('gomgom_sad','(축제 구석에서) …다들 즐거워 보이네. 나도 같이 만들고 싶었는데.'); }
+  else if(f.gomgomRole){ SC.gomFace='gomgom_happy'; await say('gomgom_happy',f.gomgomRole==='machine'||f.jig?'내가 점검한 기계로 만든 거야! 하나도 안 고장 났어!':'저 의자 모서리, 내가 다 사포질한 거다!'); }
+  if(f.accidents) await say('turtle','다친 친구가 있었다는 걸 잊으면 안 돼요.');
+  if((f.bond||0)>=2){ SC.npc='grandma_smile'; await say('grandma_smile','(지팡이를 짚고) 허허, 우리 공방장. 7일 동안 정말 애썼구나.'); }
+  logMoment('마을 축제',st.t>=55?'마을 사람들이 공방에 박수를 보냈어요.':'축제는 끝났지만 아쉬움이 남았어요.','hedgehog');
+  advance();
+};
+STEP.final=async()=>{
+  SC.festival=false; await setPlace('outside'); SC.night=true; SC.face='kong_think'; AU.bgm('tension');
+  await narr('축제가 끝난 밤. 너구리 중개인이 공방 문을 두드려요.');
+  const ev={...MAIN_EVENTS[7],who:'raccoon_sly'};
+  await runEvent(ev);
+  S.step='ending'; save(true);
+};
+
+/* ===== 엔딩 ===== */
+async function showEnding(){
+  if(!S.endedRun){
+    const id=decideEnding(S); S.endedRun=true; S.lastEnding=id;
+    const isNew=!S.endings.includes(id); if(isNew){S.endings.push(id);}
+    S.history.push({run:S.run,ending:id,keys:{...S.keys},st:{...S.st},mech:S.mech,at:Date.now()});
+    if(isNew) S.stars+=STAR.newEnd;
+    save(true); saveBoard();
+  }
+  const e=END[S.lastEnding];
+  SC.night=false; SC.festival=false; SC.empty=e.bad; SC.face=e.face; SC.npc=e.id==='hidden'?'grandma_smile':e.id==='sold'?'raccoon_sly':null;
+  await setPlace(e.id==='sold'?'hill':['hero','coop','green','custom'].includes(e.id)?'festival':'shop'); AU.bgm('ending'); AU.sfx('ending');
+  $('#dlg').innerHTML=`<div class="face">${face(e.face)}</div><div><div class="nm">엔딩 · ${esc(e.n)}</div><div class="tx">${esc(e.t)}</div></div>`;
+  const keys=Object.entries(S.keys).map(([k,v])=>`<div class="res-row"><span>${KEYS[k].n}</span><span>${KEYS[k].o[v]}</span></div>`).join('');
+  side(`<div style="text-align:center"><div class="ending-ic">${e.i}</div><h2>${esc(e.n)}</h2><p class="muted">${S.run}번째 7일 · 모은 엔딩 ${S.endings.length} / ${ENDINGS.length}</p></div>
+   <div class="card">💡 ${esc(e.lesson)}</div>
+   <h3>📋 공방 기록 카드</h3><div class="card">${STATS.map(s=>`<div class="res-row"><span>${s.i} ${s.n}</span><span>${S.st[s.k]}</span></div>`).join('')}<div class="res-row"><span>🪙 살림</span><span>${S.st.m}</span></div><div class="res-row"><span>🏭 공방 단계</span><span>${MECH[S.mech].n}</span></div></div>
+   <h3>🔀 나의 갈림길</h3><div class="card">${keys}</div>
+   <div class="choices">
+    <button class="choice" onclick="playReplay()">🎞️ 공방의 7일 다시 보기</button>
+    <button class="choice" onclick="openClassStats()">📊 우리 반은 어떤 엔딩이 많았을까?</button>
+    <button class="choice" onclick="openEndDex()">🏆 엔딩 도감 <small>못 본 엔딩의 힌트 카드가 있어요</small></button>
+    <button class="choice" id="again">🔁 다시 7일 시작하기 (다른 엔딩 모으기) <small>도감·별조각·꾸미기는 그대로 남아요</small></button>
+   </div>`);
+  return new Promise(res=>{$('#again').onclick=()=>{startNewRun();res();setTimeout(play,10);};});
+}
+function playReplay(){
+  const L=S.log; if(!L.length) return;
+  modal(`<h2>🎞️ 공방의 7일</h2><div class="replay"><canvas id="rpc" style="width:100%;border:4px solid var(--line)"></canvas><div class="cap" id="rpcap"></div></div>
+   <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" id="rpn"></span><span><button class="btn ghost" id="rpprev">◀</button> <button class="btn ghost" id="rpplay">⏸</button> <button class="btn ghost" id="rpnext">▶</button></span></div>`);
+  const cv=$('#rpc'); cv.width=PX.W; cv.height=PX.H; const c=cv.getContext('2d'); let i=0,tick=0,playing=true,timer=0;
+  const show=()=>{const x=L[i];$('#rpcap').innerHTML=`<b>DAY ${x.d} · ${esc(x.title)}</b><br>${esc(x.text)}`;$('#rpn').textContent=`${i+1} / ${L.length}`;};
+  show();
+  const loop=()=>{ if(!document.body.contains(cv)) return; const x=L[i];
+    const pl=x.place||'shop', wi=x.who&&CH[x.who]?CH[x.who].img:null; let chars;
+    if(pl==='home') chars=[{img:wi||'grandma_phone',x:250,base:170}];
+    else if(pl==='hill') chars=[{img:x.face||'kong_01_idle',x:70},{img:wi||'raccoon_sly',x:320,flip:true}];
+    else if(pl==='outside') chars=wi&&wi.startsWith('raccoon')?[{img:wi,x:300,base:176}]:[{img:x.face||'kong_01_idle',x:150,base:178}];
+    else { chars=[{img:'gomgom',x:70,bob:true},{img:'toto',x:122,bob:true},{img:x.face||'kong_01_idle',x:212,bob:true},{img:'nyangnyang',x:292,flip:true,bob:true}]; if(wi) chars.push({img:wi,x:352,flip:true}); }
+    PX.scene(c,{place:pl,night:x.night,mech:x.mech,printer:x.printer,deco:S.decoOn,chars,tape:pl==='outside'&&wi&&wi.startsWith('raccoon')},tick++);
+    if(playing&&++timer>40){timer=0;i=(i+1)%L.length;show();}
+    setTimeout(()=>requestAnimationFrame(loop),83); };
+  loop();
+  $('#rpprev').onclick=()=>{i=(i-1+L.length)%L.length;timer=0;show();};
+  $('#rpnext').onclick=()=>{i=(i+1)%L.length;timer=0;show();};
+  $('#rpplay').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸':'▶️';};
+}
+
+/* ===== 모달: 도감·실험실·꾸미기·통계 ===== */
+function openDex(){
+  const n=Object.keys(S.dex).length;
+  modal(`<h2>📖 재료 도감 <span class="muted">${n} / ${MATS.length}</span></h2><p class="muted">주문에 써 보거나 재료 실험실에서 시험하면 채워져요.</p>
+  ${CATS.map(c=>`<h3>${c.i} ${c.n}</h3><div class="dex">${MATS.filter(m=>m.cat===c.k).map(m=>{const on=S.dex[m.id];const L=S.lab[m.id]||{};
+    return on?`<div class="card"><b>${esc(m.n)}</b><br>${esc(m.d)}${Object.keys(L).length?'<hr>'+LABS.filter(l=>L[l.k]).map(l=>`${l.i} ${esc(m.lab[l.k])}`).join('<br>'):''}</div>`:`<div class="card lock"><b>???</b><br>${c.n} 재료</div>`}).join('')}</div>`).join('')}`);
+}
+function openLab(){
+  let mid=null;
+  const draw=()=>{
+    const m=mid&&MAT[mid], L=(mid&&S.lab[mid])||{};
+    modal(`<h2>🧪 재료 실험실</h2><p class="muted">재료를 골라 시험해 보세요. 한 재료를 3가지 이상 시험하면 ⭐ +${STAR.labDone}!</p>
+     <div class="tabs" style="flex-wrap:wrap">${MATS.map(x=>`<button data-m="${x.id}" class="${mid===x.id?'on':''}" style="flex:0 0 auto;padding:5px 8px">${esc(x.n.replace(/ \(.*\)/,''))}</button>`).join('')}</div>
+     ${m?`<div class="card"><b>${esc(m.n)}</b> — ${esc(m.d)}</div><div class="grid" style="grid-template-columns:repeat(3,1fr)">${LABS.map(l=>`<button class="mat" data-t="${l.k}"><b>${l.i} ${l.n}</b><br>${L[l.k]?esc(m.lab[l.k]):'<span class="muted">눌러서 실험</span>'}</button>`).join('')}</div>`:'<p>위에서 재료를 골라요.</p>'}`);
+    $('#modal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mid=b.dataset.m;draw();});
+    $('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+      (S.lab[mid]=S.lab[mid]||{})[b.dataset.t]=1; addDex(mid,'lab');
+      if(Object.keys(S.lab[mid]).length>=3&&!S.labDone[mid]){S.labDone[mid]=1;addStars(STAR.labDone,'실험 완료!');}
+      save(); draw();
+    });
+  };
+  draw();
+}
+function openEndDex(){
+  modal(`<h2>🏆 엔딩 도감 <span class="muted">${S.endings.length} / ${ENDINGS.length}</span></h2><div class="endgrid">${ENDINGS.map(e=>{const on=S.endings.includes(e.id);
+    return `<div class="card ${on?'':'lock'}"><div class="ic">${on?e.i:'❔'}</div><b>${on?esc(e.n):(e.hidden?'숨은 엔딩':'???')}</b>${on?`<div class="muted">${esc(e.lesson)}</div>`:`<div class="hint">💡 ${esc(END_HINT[e.id]||'')}</div>`}</div>`}).join('')}</div>`);
+}
+function openShop(){
+  const draw=()=>{
+    modal(`<h2>🎨 공방 꾸미기 <span class="muted">⭐ ${S.stars}</span></h2><p class="muted">별조각은 하루를 마치거나, 새 엔딩·새 재료를 찾거나, 실험·검사를 잘하면 생겨요.</p>
+    <div class="shop">${SHOP.map(it=>{const own=S.deco.includes(it.id),on=S.decoOn.includes(it.id);
+      return `<div class="card"><div class="ic">${it.i}</div><b>${it.n}</b><div style="margin-top:6px">${own?`<button class="btn ${on?'green':'ghost'}" data-on="${it.id}">${on?'놓았음':'놓기'}</button>`:`<button class="btn" data-buy="${it.id}" ${S.stars<it.c?'disabled':''}>⭐ ${it.c}</button>`}</div></div>`}).join('')}</div>`);
+    $('#modal').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.buy);if(S.stars<it.c)return;S.stars-=it.c;S.deco.push(it.id);S.decoOn.push(it.id);renderTop();save();toast(`${it.i} ${it.n}을(를) 공방에 놓았어요!`);draw();});
+    $('#modal').querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{const id=b.dataset.on;S.decoOn=S.decoOn.includes(id)?S.decoOn.filter(x=>x!==id):[...S.decoOn,id];save();draw();});
+  };
+  draw();
+}
+async function openClassStats(){
+  modal('<h2>📊 우리 반 엔딩 통계</h2><p>불러오는 중…</p>');
+  let B=[]; try{B=ME.preview?[]:await DB.listBoard(ME.code);}catch(e){}
+  if(ME.preview) B=[{cls:ME.cls,endings:S.endings,runs:S.history.map(h=>({e:h.ending,k:h.keys}))}];
+  const mine=B.filter(b=>String(b.cls)===String(ME.cls)), n=mine.length||1;
+  const cnt=Object.fromEntries(ENDINGS.map(e=>[e.id,0])); mine.forEach(b=>(b.endings||[]).forEach(e=>cnt[e]!=null&&cnt[e]++));
+  const runs=mine.flatMap(b=>b.runs||[]);
+  const keyHtml=Object.entries(KEYS).map(([k,K])=>{const tot=runs.filter(r=>r.k&&r.k[k]).length||0;
+    return `<h3>${K.n} <span class="muted">(${tot}번의 선택)</span></h3>`+Object.entries(K.o).map(([o,lab])=>{const c=runs.filter(r=>r.k&&r.k[k]===o).length;const p=tot?Math.round(c/tot*100):0;return `<div class="barrow"><span class="lb">${lab}</span><span class="bb"><i style="width:${p}%"></i></span><span class="n">${p}%</span></div>`}).join('')}).join('');
+  modal(`<h2>📊 ${ME.cls}반 엔딩 통계 <span class="muted">${mine.length}명 참여 · 엔딩 ${runs.length}번</span></h2>
+   <h3>엔딩을 본 친구 수</h3>${ENDINGS.map(e=>{const c=cnt[e.id];const show=c>0||S.endings.includes(e.id);return `<div class="barrow"><span class="lb">${show?e.i+' '+esc(e.n):'❔ ???'}</span><span class="bb"><i style="width:${c/n*100}%"></i></span><span class="n">${c}명</span></div>`}).join('')}
+   <h2 style="margin-top:14px">🔀 갈림길에서 우리 반의 선택</h2>${keyHtml}
+   <div class="card" style="margin-top:10px">🗣️ 생각해 보기: 우리 반은 왜 이 엔딩이 많았을까? 빠르게 많이 만드는 것과 안전·환경·마을 신뢰 중 무엇을 먼저 생각했나요?</div>`);
+}
+function openHelp(){ modal(`<div class="howto-modal">${howtoHTML()}<p class="muted">화면이 이상하면 Ctrl+F5를 눌러요. 소리는 위쪽 🔊 버튼으로 끄고 켜요.</p></div>`); }
+
+
+/* ===== 입장 ===== */
+function howtoHTML(){return `<h2 style="margin:0 0 6px">🎮 게임 방법</h2>
+  <div class="how-story">할머니가 허리를 다쳐서 <b>기가콩이 7일 동안 공방을 맡아요.</b> 7일째 마을 축제에 쓸 물건을 만들어야 하고, 너구리는 공방 땅을 팔라고 해요. <b>내 선택에 따라 공방의 미래(엔딩 13가지)가 달라져요!</b></div>
+  <h3>☀️ 하루는 이렇게 흘러가요</h3>
+  <ol class="how-steps">
+   <li><b>📜 주문 받기</b> — 손님이 원하는 조건(가볍게·물에 강하게…)을 잘 읽어요</li>
+   <li><b>🪵 재료 고르기</b> — 조건에 맞는 재료를 골라요. 안 맞으면 다음 날 문제가 생겨요!</li>
+   <li><b>🪚 가공하기</b> — 재료에 맞는 방법을 고르고 미니게임을 해요</li>
+   <li><b>🔩 조립 → 🔍 품질 검사</b> — 불량품을 찾아내요</li>
+   <li><b>🌆 저녁 사건</b> — 정답 없는 선택! 공방장인 내가 정해요</li>
+   <li><b>🌙 밤</b> — 할머니와 통화하고 공방 일기를 써요</li>
+  </ol>
+  <h3>📊 공방 수치</h3>
+  <div class="chips"><span class="chip">🔧 품질</span><span class="chip">⏱️ 생산성</span><span class="chip">⛑️ 안전</span><span class="chip">🌿 환경</span><span class="chip">🤝 마을 신뢰</span><span class="chip">🪙 살림(돈)</span></div>
+  <h3>💡 꿀팁</h3>
+  <ul class="how-tips"><li>대화는 <b>클릭</b> 또는 <b>스페이스바</b>로 넘겨요</li><li>🚨 <b>위기 사건</b>은 제한 시간 안에 골라야 해요</li><li>🧪 <b>재료 실험실</b>에서 재료를 시험해 보면 재료 고르기가 쉬워져요</li><li>엔딩을 보면 <b>다시 7일을 시작</b>해서 다른 엔딩을 모아요 (🏆 도감에 힌트가 있어요)</li><li>저장은 자동! 다음 시간에 같은 학번·PIN으로 들어오면 이어져요</li></ul>`;}
+
+function recent(){try{return JSON.parse(localStorage.getItem('gkf_recent')||'[]')}catch(e){return []}}
+function showLogin(msg){
+  $('#app').classList.add('hide'); $('#login').classList.remove('hide');
+  const last=recent()[0]||{};
+  $('#login').innerHTML=`<div class="box"><div class="title-art"><img class="px" src="img/grandma.png"><img class="px" src="img/kong_02_joy.png" style="height:150px"><img class="px" src="img/raccoon_agent.png"></div>
+   <h1>${GAME_NAME}</h1><p class="muted" style="text-align:center;margin:0">제조기술 · 7일 동안 공방을 맡아라!</p>
+   ${DB.online?'':'<p class="muted" style="text-align:center">🧪 연습 모드 (이 브라우저에만 저장)</p>'}
+   <label>방 코드</label><input id="lc" value="${esc(last.code||'')}" placeholder="선생님이 알려 준 코드" autocomplete="off" style="text-transform:uppercase">
+   <div class="row"><div><label>반</label><select id="lcl">${Array.from({length:12},(_,i)=>`<option ${String(last.cls)===String(i+1)?'selected':''}>${i+1}</option>`).join('')}</select></div>
+   <div><label>학번 (예: 20315)</label><input id="ln" inputmode="numeric" value="${esc(last.num||'')}" autocomplete="off"></div></div>
+   <label>비밀번호 PIN 4자리 <span class="muted">(처음이면 지금 정해요)</span></label><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+   <div class="err" id="lerr">${esc(msg||'')}</div>
+   <button class="btn" style="width:100%" id="lgo">공방으로 출근하기</button>
+   ${recent().length?`<div class="muted" style="margin-top:10px">이 노트북에서 했던 친구</div><div class="recent">${recent().map((r,i)=>`<button data-r="${i}">${esc(r.code)} · ${r.cls}반 ${esc(r.num)}</button>`).join('')}</div>`:''}
+   <div style="text-align:center;margin-top:10px"><button class="btn ghost" id="lprev" style="font-size:13px;padding:5px 10px">👩‍🏫 선생님 미리보기</button></div></div>
+   <div class="box howto">${howtoHTML()}</div>`;
+  $('#login').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=recent()[+b.dataset.r];$('#lc').value=r.code;$('#lcl').value=r.cls;$('#ln').value=r.num;$('#lp').focus();});
+  $('#lgo').onclick=doLogin; $('#lp').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+  $('#lprev').onclick=teacherPreview;
+}
+async function doLogin(){
+  const code=$('#lc').value.trim().toUpperCase(), cls=+$('#lcl').value, num=$('#ln').value.trim(), pin=$('#lp').value.trim(), err=t=>$('#lerr').textContent=t;
+  if(!code) return err('방 코드를 적어 주세요.'); if(!/^\d{4,6}$/.test(num)) return err('학번은 숫자로 적어 주세요. (예: 20315)'); if(!/^\d{4}$/.test(pin)) return err('PIN은 숫자 4자리예요.');
+  $('#lgo').disabled=true; err('들어가는 중…');
+  try{
+    await DB.ensureStudentAuth();
+    let room=await DB.getRoom(code);
+    if(!room&&!DB.online){await DB.setRoom(code,{name:'연습 방',classes:8,defOpen:7,createdAt:Date.now()});room=await DB.getRoom(code);}
+    if(!room){$('#lgo').disabled=false;return err('그런 방 코드가 없어요. 선생님께 다시 확인해요.');}
+    const id=num, ph=await sha(code+':'+id+':'+pin), cur=await DB.getStudent(code,id);
+    if(cur&&cur.pinHash&&cur.pinHash!==ph){$('#lgo').disabled=false;return err('PIN이 맞지 않아요. 잊었으면 선생님께 초기화를 부탁해요.');}
+    if(cur&&String(cur.cls)!==String(cls)&&cur.cls){$('#lgo').disabled=false;return err(`이 학번은 ${cur.cls}반으로 등록돼 있어요.`);}
+    ME={code,id,cls,num,preview:false}; ROOM=room;
+    let st=null; if(cur&&cur.state){try{st=JSON.parse(cur.state)}catch(e){}}
+    const local=JSON.parse(localStorage.getItem('gkf_state_'+code+'_'+id)||'null');
+    if(local&&(!st||(local.run>st.run)||(local.run===st.run&&local.day>st.day))) st=local;
+    S=st||freshState();
+    if(!cur||!cur.pinHash) await DB.saveStudent(code,id,{pinHash:ph,cls,num,createdAt:cur?.createdAt||Date.now(),state:JSON.stringify(S),updatedAt:Date.now()});
+    const R=recent().filter(r=>!(r.code===code&&r.num===num)); R.unshift({code,cls,num}); localStorage.setItem('gkf_recent',JSON.stringify(R.slice(0,6)));
+    startGame();
+  }catch(e){console.error(e);$('#lgo').disabled=false;err('연결에 문제가 있어요: '+(e.code||e.message));}
+}
+async function teacherPreview(){
+  modal(`<h2>👩‍🏫 선생님 미리보기</h2><p>교사 계정 비밀번호를 넣으면 모든 날짜가 열린 상태로 해 볼 수 있어요. 기록은 이 브라우저에만 남고 통계에 들어가지 않아요.</p>
+   <input id="tpw" type="password" style="width:100%;padding:8px;font-size:16px" placeholder="교사 비밀번호"><div id="terr" style="color:var(--accent);min-height:20px"></div>
+   <button class="btn" id="tgo">시작</button> <button class="btn ghost" id="treset">미리보기 기록 지우기</button>`);
+  $('#treset').onclick=()=>{localStorage.removeItem('gkf_state_preview');toast('미리보기 기록을 지웠어요');};
+  const go=async()=>{const r=await DB.teacherLogin($('#tpw').value);if(r.err){$('#terr').textContent=r.err;return;}
+    closeModal(); ME={code:'PREVIEW',id:'teacher',cls:0,num:'선생님',preview:true}; ROOM=null;
+    S=JSON.parse(localStorage.getItem('gkf_state_preview')||'null')||freshState(); startGame();};
+  $('#tgo').onclick=go; $('#tpw').onkeydown=e=>{if(e.key==='Enter')go();};
+}
+function startGame(){
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#tme').textContent=ME.preview?'👩‍🏫 미리보기':`${ME.cls}반 ${ME.num}`;
+  if(unwatch) unwatch();
+  if(!ME.preview) unwatch=DB.watchRoom(ME.code,r=>{if(r){ROOM=r;if(gateWake)gateWake();}});
+  PX.mount($('#scene'),sceneOpts);
+  $('#snd').textContent=AU.on?'🔊':'🔇';
+  renderTop(); save(true);
+  if(!S.seenHelp){S.seenHelp=true; setTimeout(openHelp,400);}
+  play();
+}
+function logout(){ if(unwatch)unwatch(); doSave(); location.reload(); }
+
+/* 새 버전 알림 */
+setInterval(async()=>{try{const v=(await (await fetch('version.txt?'+Date.now())).text()).trim();if(v&&v!==VERSION)toast('🆕 새 버전이 나왔어요! <b>Ctrl+F5</b>를 눌러 주세요.',6000);}catch(e){}},5*60*1000);
+
+(async function boot(){
+  await DB.init();
+  await PX.load(Object.values(CH).map(c=>c.img));
+  showLogin();
+})();
+</script></body></html>
