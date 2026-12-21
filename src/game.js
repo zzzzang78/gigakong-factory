@@ -159,7 +159,7 @@ function waitGate(){
     side(`<h2>🌙 ${S.day}일차는 아직 닫혀 있어요</h2>
      <p>선생님이 <b>${S.day}일차</b>를 열면 자동으로 이어져요. 그동안 이런 걸 해 보세요!</p>
      <div class="choices">
-      <button class="choice" onclick="openLab()">🧪 재료 실험실 <small>재료를 물에 담그고, 떨어뜨리고, 데워 보며 성질을 알아내요 (⭐ 별조각)</small></button>
+      <button class="choice" onclick="openLab()">🧪 재료 실험실 <small>결과를 예측하고 실험해요. 마을 사람들의 실험 의뢰도 해결해요 (⭐ 별조각)</small></button>
       <button class="choice" onclick="openDex()">📖 재료 도감 <small>지금까지 알아낸 재료 정리</small></button>
       <button class="choice" onclick="openShop()">🎨 공방 꾸미기 <small>⭐ 별조각으로 공방을 꾸며요</small></button>
       ${S.endings.length?'<button class="choice" onclick="openEndDex()">🏆 엔딩 도감</button><button class="choice" onclick="openClassStats()">📊 우리 반 엔딩 통계</button>':''}
@@ -235,6 +235,7 @@ async function intro(){
 }
 
 /* ===== 재료 고르기 ===== */
+function labBadges(m){const d=S.lab[m.id]||{};const ks=LABS.filter(l=>d[l.k]!=null);return ks.length?`<div class="labb">🧪 ${ks.map(l=>l.i+labIcon(l.k,labOutcome(m,l.k))).join(' ')}</div>`:'';}
 function matCost(m,o){let c=Math.round(m.cost*o.qty*(o.qty<=6?2:o.qty<=40?0.5:0.2));if(S.flags.cheapPlastic&&m.cat==='plastic')c=Math.round(c/2);return c;}
 STEP.mat=()=>new Promise(res=>{
   const o=order(); let cat=S.make.cat||'wood', sel=null;
@@ -243,7 +244,7 @@ STEP.mat=()=>new Promise(res=>{
   const draw=()=>{
     side(`<h2>① 재료 고르기</h2><div class="chips">${o.need.map(k=>`<span class="chip">${NEED_NAME[k]}</span>`).join('')}<span class="chip">× ${o.qty}개</span></div>
     <div class="tabs">${CATS.map(c=>`<button data-c="${c.k}" class="${c.k===cat?'on':''}">${c.i} ${c.n}</button>`).join('')}</div>
-    <div class="grid">${MATS.filter(m=>m.cat===cat).map(m=>`<button class="mat ${sel===m.id?'on':''}" data-m="${m.id}"><span class="cost">재료비 ${matCost(m,o)}🪙</span><b>${esc(m.n)}</b>${S.dex[m.id]?' <span class="badge">도감</span>':''}<br>${esc(m.d)}</button>`).join('')}</div>
+    <div class="grid">${MATS.filter(m=>m.cat===cat).map(m=>`<button class="mat ${sel===m.id?'on':''}" data-m="${m.id}"><span class="cost">재료비 ${matCost(m,o)}🪙</span><b>${esc(m.n)}</b>${S.dex[m.id]?' <span class="badge">도감</span>':''}<br>${esc(m.d)}${labBadges(m)}</button>`).join('')}</div>
     <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><button class="btn ghost" onclick="openDex()">📖 재료 도감</button>
     <button class="btn" id="go" ${sel?'':'disabled'}>${sel?esc(MAT[sel].n)+'(으)로 결정':'재료를 골라요'}</button></div>`);
     $('#side').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;S.make.cat=cat;draw();});
@@ -659,22 +660,6 @@ function openDex(){
   ${CATS.map(c=>`<h3>${c.i} ${c.n}</h3><div class="dex">${MATS.filter(m=>m.cat===c.k).map(m=>{const on=S.dex[m.id];const L=S.lab[m.id]||{};
     return on?`<div class="card"><b>${esc(m.n)}</b><br>${esc(m.d)}${Object.keys(L).length?'<hr>'+LABS.filter(l=>L[l.k]).map(l=>`${l.i} ${esc(m.lab[l.k])}`).join('<br>'):''}</div>`:`<div class="card lock"><b>???</b><br>${c.n} 재료</div>`}).join('')}</div>`).join('')}`);
 }
-function openLab(){
-  let mid=null;
-  const draw=()=>{
-    const m=mid&&MAT[mid], L=(mid&&S.lab[mid])||{};
-    modal(`<h2>🧪 재료 실험실</h2><p class="muted">재료를 골라 시험해 보세요. 한 재료를 3가지 이상 시험하면 ⭐ +${STAR.labDone}!</p>
-     <div class="tabs" style="flex-wrap:wrap">${MATS.map(x=>`<button data-m="${x.id}" class="${mid===x.id?'on':''}" style="flex:0 0 auto;padding:5px 8px">${esc(x.n.replace(/ \(.*\)/,''))}</button>`).join('')}</div>
-     ${m?`<div class="card"><b>${esc(m.n)}</b> — ${esc(m.d)}</div><div class="grid" style="grid-template-columns:repeat(3,1fr)">${LABS.map(l=>`<button class="mat" data-t="${l.k}"><b>${l.i} ${l.n}</b><br>${L[l.k]?esc(m.lab[l.k]):'<span class="muted">눌러서 실험</span>'}</button>`).join('')}</div>`:'<p>위에서 재료를 골라요.</p>'}`);
-    $('#modal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mid=b.dataset.m;draw();});
-    $('#modal').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
-      (S.lab[mid]=S.lab[mid]||{})[b.dataset.t]=1; addDex(mid,'lab');
-      if(Object.keys(S.lab[mid]).length>=3&&!S.labDone[mid]){S.labDone[mid]=1;addStars(STAR.labDone,'실험 완료!');}
-      save(); draw();
-    });
-  };
-  draw();
-}
 function openEndDex(){
   modal(`<h2>🏆 엔딩 도감 <span class="muted">${S.endings.length} / ${ENDINGS.length}</span></h2><div class="endgrid">${ENDINGS.map(e=>{const on=S.endings.includes(e.id);
     return `<div class="card ${on?'':'lock'}"><div class="ic">${on?e.i:'❔️'}</div><b>${on?esc(e.n):(e.hidden?'숨은 엔딩':'???')}</b>${on?`<div class="muted">${esc(e.lesson)}</div>`:`<div class="hint">💡 ${esc(END_HINT[e.id]||'')}</div>`}</div>`}).join('')}</div>`);
@@ -721,7 +706,7 @@ function howtoHTML(){return `<h2 style="margin:0 0 6px">🎮 게임 방법</h2>
   <h3>📊 공방 수치</h3>
   <div class="chips"><span class="chip">🔧 품질</span><span class="chip">⏱️ 생산성</span><span class="chip">⛑️ 안전</span><span class="chip">🌿 환경</span><span class="chip">🤝 마을 신뢰</span><span class="chip">🪙 살림(돈)</span></div>
   <h3>💡 꿀팁</h3>
-  <ul class="how-tips"><li>대화는 <b>클릭</b> 또는 <b>스페이스바</b>로 넘겨요</li><li>🚨 <b>위기 사건</b>은 제한 시간 안에 골라야 해요</li><li>🧪 <b>재료 실험실</b>에서 재료를 시험해 보면 재료 고르기가 쉬워져요</li><li>엔딩을 보면 <b>다시 7일을 시작</b>해서 다른 엔딩을 모아요 (🏆 도감에 힌트가 있어요)</li><li>저장은 자동! 다음 시간에 같은 학번·PIN으로 들어오면 이어져요</li></ul>`;}
+  <ul class="how-tips"><li>대화는 <b>클릭</b> 또는 <b>스페이스바</b>로 넘겨요</li><li>🚨 <b>위기 사건</b>은 제한 시간 안에 골라야 해요</li><li>🧪 <b>재료 실험실</b>에서 결과를 예측하고 실험하면, 재료 고르기 화면에 실험 결과가 표시돼요</li><li>엔딩을 보면 <b>다시 7일을 시작</b>해서 다른 엔딩을 모아요 (🏆 도감에 힌트가 있어요)</li><li>저장은 자동! 다음 시간에 같은 학번·PIN으로 들어오면 이어져요</li></ul>`;}
 
 function recent(){try{return JSON.parse(localStorage.getItem('gkf_recent')||'[]')}catch(e){return []}}
 function showLogin(msg){
